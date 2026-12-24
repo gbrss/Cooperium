@@ -1,0 +1,26 @@
+{
+  "name": "cooperium",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro build && wrangler dev",
+    "build": "astro build",
+    "arte": "node art/exportar.mjs",
+    "musica": "python3 art/musica/componer.py",
+    "test": "node --test test/*.test.js",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "engines": { "node": ">=22.12" },
+  "dependencies": {
+    "@fontsource-variable/gabarito": "^5.3.1",
+    "@fontsource/bagel-fat-one": "^5.3.1",
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "astro": "^7.5.3",
+    "opentype.js": "^2.0.2",
+    "sharp": "^0.35.5",
+    "wrangler": "^4.177.0"
+  }
+}
