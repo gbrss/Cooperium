@@ -1,5 +1,5 @@
-kokoro-onnx
+sherpa-onnx
+praat-parselmouth
 numpy
 scipy
 soxr
-pyworld

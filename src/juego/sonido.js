@@ -1,7 +1,7 @@
 // Sonido: efectos sintetizados al momento y música propia en ciclos.
 // El navegador exige un toque antes de sonar, así que todo nace con el primero.
 import { E } from '../app/nucleo.js';
-import { idVoz } from './voz-id.js';
+import { idVoz, RUTA_VOZ } from './voz-id.js';
 
 let ctx, sal, efectos, sala, mus, baja, hablas, soplo, chispa;
 const PISTAS = { menu: { capas: ['menu'], d: 16 * 4 * 60 / 98, v: .42 }, nave: { capas: ['nave', 'apuro'], d: 24 * 4 * 60 / 112, v: .45 } };
@@ -124,7 +124,7 @@ export function tension(v) { if (v === apuroB) return; apuroB = v; if (ctx) pint
 const dichos = new Map(), hablando = new Map(); // audios ya abiertos, y quién está hablando en cada canal
 function traeVoz(id) {
   if (!dichos.has(id)) {
-    dichos.set(id, fetch(`/audio/voz/${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).catch(e => { dichos.delete(id); throw e; }));
+    dichos.set(id, fetch(`${RUTA_VOZ}${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).catch(e => { dichos.delete(id); throw e; }));
     if (dichos.size > 90) dichos.delete(dichos.keys().next().value);
   }
   return dichos.get(id);
