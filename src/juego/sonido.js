@@ -1,14 +1,16 @@
 // Sonido: efectos sintetizados al momento y música propia en ciclos.
 // El navegador exige un toque antes de sonar, así que todo nace con el primero.
 import { E } from '../app/nucleo.js';
+import { idVoz } from './voz-id.js';
 
-let ctx, sal, efectos, sala, mus, soplo, chispa;
+let ctx, sal, efectos, sala, mus, baja, hablas, soplo, chispa;
 const PISTAS = { menu: { capas: ['menu'], d: 16 * 4 * 60 / 98, v: .42 }, nave: { capas: ['nave', 'apuro'], d: 24 * 4 * 60 / 112, v: .45 } };
 
 function nace() {
   if (ctx) return ctx; const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
   ctx = new A({ latencyHint: 'interactive' }); sal = ctx.createDynamicsCompressor(); sal.threshold.value = -9; sal.knee.value = 9; sal.ratio.value = 8; sal.attack.value = .003; sal.release.value = .16; sal.connect(ctx.destination);
-  efectos = ctx.createGain(); efectos.gain.value = .9; efectos.connect(sal); mus = ctx.createGain(); mus.gain.value = 1; mus.connect(sal);
+  efectos = ctx.createGain(); efectos.gain.value = .9; efectos.connect(sal); mus = ctx.createGain(); mus.gain.value = 1; baja = ctx.createGain(); mus.connect(baja); baja.connect(sal); // «baja» agacha la música mientras alguien habla
+  hablas = ctx.createGain(); hablas.gain.value = 1.15; hablas.connect(sal);
   // una sala chica y brillante para que los sonidos compartan el mismo lugar
   const n = Math.round(ctx.sampleRate * .9), ir = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += (Math.random() * 2 - 1 - y) * .55; d[i] = y * Math.exp(-i / n * 6.5) * .5; } }
   sala = ctx.createGain(); sala.gain.value = .5; const r = ctx.createConvolver(); r.buffer = ir; sala.connect(r); r.connect(efectos);
@@ -117,3 +119,32 @@ function pinta() { const h = suena.pista?.c[1]?.h; if (h) h.gain.setTargetAtTime
 export function musica(k) { quiere = k; suena(); }
 /** Sube la capa de apuro de la nave, de 0 a 1. */
 export function tension(v) { if (v === apuroB) return; apuroB = v; if (ctx) pinta(); }
+
+/* ---------- voces ---------- */
+const dichos = new Map(), hablando = new Map(); // audios ya abiertos, y quién está hablando en cada canal
+function traeVoz(id) {
+  if (!dichos.has(id)) {
+    dichos.set(id, fetch(`/audio/voz/${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).catch(e => { dichos.delete(id); throw e; }));
+    if (dichos.size > 90) dichos.delete(dichos.keys().next().value);
+  }
+  return dichos.get(id);
+}
+function agacha() { if (!baja) return; const si = [...hablando.values()].some(v => v.o); baja.gain.setTargetAtTime(si ? .35 : 1, ctx.currentTime, si ? .08 : .3); }
+/** Calla un canal, o todos si no se dice cuál. */
+export function calla(canal) {
+  for (const k of canal === undefined ? [...hablando.keys()] : [canal]) { const v = hablando.get(k); if (!v) continue; hablando.delete(k); if (v.o) { v.g.gain.setTargetAtTime(0, ctx.currentTime, .02); v.o.stop(ctx.currentTime + .1); } }
+  agacha();
+}
+/** Dice una frase con la voz de quien habla ('cuento', un personaje o 'lata'). Devuelve false si las voces están apagadas. */
+export function habla(quien, texto, { canal = 'relato', bajo = false } = {}) {
+  calla(canal); if (!E.ajustes.voces || !ctx) return false;
+  const v = { o: null }; hablando.set(canal, v);
+  traeVoz(idVoz(quien, texto)).then(b => {
+    if (hablando.get(canal) !== v) return; if (!activo()) { hablando.delete(canal); return; }
+    const o = ctx.createBufferSource(), g = ctx.createGain(); o.buffer = b; g.gain.value = bajo ? .75 : 1; o.connect(g); g.connect(hablas);
+    o.onended = () => { if (hablando.get(canal) === v) { hablando.delete(canal); agacha(); } }; v.o = o; v.g = g; o.start(); agacha();
+  }).catch(() => { if (hablando.get(canal) === v) hablando.delete(canal); });
+  return true;
+}
+/** Abre de antemano las frases de una escena, para que no haya espera. */
+export function preparaVoces(lista) { if (ctx && E.ajustes.voces) for (const [q, t] of lista) traeVoz(idVoz(q, t)).catch(() => {}); }

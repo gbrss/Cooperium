@@ -9,7 +9,7 @@ import { Vitrina, Habilidad, Fichas } from './Elegir.jsx';
 import { Muneco } from './Muneco.jsx';
 import { Icono } from './iconos.jsx';
 import { hace } from './Amigos.jsx';
-import { toca, musica } from '../juego/sonido.js';
+import { toca, musica, calla } from '../juego/sonido.js';
 import { Instalar } from './Instalar.jsx';
 
 /** Personaje, casco y broche. */
@@ -40,6 +40,7 @@ export function Perfil({ alGoogle }) {
 export function Ajustes({ alCerrar }) {
   usa(); const yo = E.yo, limpia = () => { for (const k of ['yo', 'cola', 'sala']) guarda(k, null); location.href = '/'; };
   return <Hoja titulo="Ajustes" alCerrar={alCerrar}><Interruptor on={E.ajustes.musica} al={v => { cambia({ ajustes: { ...E.ajustes, musica: v ? 1 : 0 } }); musica('menu'); }}>Música</Interruptor><Interruptor on={E.ajustes.sonido} al={v => cambia({ ajustes: { ...E.ajustes, sonido: v ? 1 : 0 } })}>Sonidos</Interruptor>
+    <Interruptor on={E.ajustes.voces} al={v => { cambia({ ajustes: { ...E.ajustes, voces: v ? 1 : 0 } }); if (!v) calla(); }}>Voces</Interruptor>
     <Instalar siempre />
     <p class="enlaces"><a class="enlace" href="/privacidad/">Privacidad</a><a class="enlace" href="/terminos/">Términos</a><a class="enlace" href="/privacidad/#escribenos">Escríbenos</a></p>
     {yo?.google && <Btn clase="ancho uva" onClick={() => pide('/salir', {}).finally(limpia)}><Icono n="salir" />Cerrar sesión</Btn>}

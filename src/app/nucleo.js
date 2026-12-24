@@ -12,7 +12,7 @@ export async function pide(ruta, datos) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Algo falló. Intenta otra vez.'), { status: r.status }); return j;
 }
 
-export const E = { yo: lee('yo', null), google: false, cargado: false, enLinea: navigator.onLine !== false, avisos: [], pedidos: 0, ajustes: { sonido: 1, musica: 1, ...lee('ajustes', {}) } };
+export const E = { yo: lee('yo', null), google: false, cargado: false, enLinea: navigator.onLine !== false, avisos: [], pedidos: 0, ajustes: { sonido: 1, musica: 1, voces: 1, ...lee('ajustes', {}) } };
 const oyentes = new Set();
 export function cambia(o) { Object.assign(E, o); if (o.yo !== undefined) guarda('yo', o.yo); if (o.ajustes) guarda('ajustes', E.ajustes); for (const f of oyentes) f(); }
 /** Vuelve a pintar el componente cuando cambia el estado compartido. */

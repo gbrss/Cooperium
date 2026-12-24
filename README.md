@@ -82,6 +82,12 @@ Los otros mundos están en construcción: **Cocina de locos**, **Defensa del cas
 
 Dibujos, música y efectos son originales y se generan con código desde la carpeta `art/`.
 
+### 🎙️ Cada quien con su voz
+
+El cuento, los ocho y Lata hablan en la historia, en las frases rápidas y al elegir personaje: Miga aguda y decidida, Boldo grave (y con la boca llena cuando corresponde), Cielo con la voz temblorosa, Lata con tono plano y sus pitidos. Se apagan desde los ajustes o desde la misma escena, la música baja mientras alguien habla y quedan guardadas para jugar sin conexión.
+
+Las voces son sintéticas: salen de [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) con el carácter de cada personaje definido en `art/voces/voces.py`. Al cambiar un diálogo, `npm test` avisa qué frases faltan por grabar.
+
 ## 👤 Tu cuenta
 
 - **Para empezar basta un apodo.** El avance queda en ese navegador.
@@ -123,7 +129,7 @@ src/
 └── estilos/      estilos de la portada, del juego y del panel
 worker/           rutas, cuentas, Google, sala en vivo y base de datos
 shared/           reglas, personajes, logros y palabras (navegador y servidor)
-art/              dibujos y música como código; genera public/img y public/audio
+art/              dibujos, música y voces como código; genera public/img y public/audio
 test/             pruebas de las reglas y de los datos
 ```
 
@@ -144,6 +150,7 @@ npm run dev                                         # http://localhost:8787
 | `npm test` | Pruebas de las reglas, los premios y las imágenes |
 | `npm run arte` | Vuelve a generar las imágenes desde los dibujos |
 | `npm run musica` | Vuelve a grabar la música (Python con numpy y scipy, y ffmpeg) |
+| `npm run voces -- --nuevas` | Graba las frases que falten (Python, ffmpeg y el modelo Kokoro en `KOKORO_DIR`) |
 | `npm run deploy` | Compila y publica en Cloudflare |
 
 ## ☁️ Publicar en Cloudflare
@@ -178,6 +185,6 @@ https://TU-DOMINIO/api/google/vuelta
 
 <div align="center">
 
-**Cooperium** · Hecho en Chile 🇨🇱 · Dibujos y música originales
+**Cooperium** · Hecho en Chile 🇨🇱 · Dibujos y música originales · Voces sintéticas
 
 </div>

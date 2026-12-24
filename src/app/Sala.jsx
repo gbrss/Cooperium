@@ -10,7 +10,7 @@ import { Btn, Ficha, Hoja, Interruptor, copia, porWhatsApp, Seguro } from './pie
 import { Icono } from './iconos.jsx';
 import { PERSONAJES } from '../../shared/personajes.js';
 import { GESTOS } from '../../shared/gestos.js';
-import { toca, musica } from '../juego/sonido.js';
+import { toca, musica, habla } from '../juego/sonido.js';
 import { precarga } from '../juego/nave/Escena.js';
 
 export const enlaceSala = c => `${location.origin}/sala/${c}`;
@@ -25,15 +25,15 @@ export function Invitar({ codigo, alCerrar, gente = [] }) {
 }
 
 export function Sala({ codigo, alSalir }) {
-  usa(); const red = useRef(), [s, ps] = useState(null), [en, pe] = useState(true), [hoja, ph] = useState(null), [vista, pv] = useState('sala'), [ini, pi] = useState(null), [fin, pf] = useState(null), [visto, pvi] = useState(false), [quien, pq] = useState(null), dicho = useRef({}), [, tic] = useState(0);
+  usa(); const red = useRef(), [s, ps] = useState(null), [en, pe] = useState(true), [hoja, ph] = useState(null), [vista, pv] = useState('sala'), [ini, pi] = useState(null), [fin, pf] = useState(null), [visto, pvi] = useState(false), [quien, pq] = useState(null), dicho = useRef({}), gente = useRef([]), [, tic] = useState(0);
   useEffect(() => {
     const r = (red.current = new Red(codigo)); musica('menu'); history.replaceState(null, '', `/sala/${codigo}`); document.title = `Sala ${codigo} · Cooperium`; guarda('sala', codigo);
     r.al(m => {
       if (m.t === 'red') pe(m.on); if (m.t === 'fuera') { guarda('sala', null); avisa(m.texto, { tipo: 'mal' }); alSalir(); }
-      if (m.t === 'sala') { ps(v => { if (v) for (const g of m.gente) if (!v.gente.some(o => o.id === g.id) && g.id !== m.yo) { toca('entra'); avisa(`${g.nick} entró a la sala`, { img: `/img/tok/${g.char}.webp` }); } return m; }); }
+      if (m.t === 'sala') { gente.current = m.gente; ps(v => { if (v) for (const g of m.gente) if (!v.gente.some(o => o.id === g.id) && g.id !== m.yo) { toca('entra'); avisa(`${g.nick} entró a la sala`, { img: `/img/tok/${g.char}.webp` }); } return m; }); }
       if (m.t === 'escena' || m.t === 'inicio') cambia({ avisos: [] });
       if (m.t === 'escena') { ps(v => v && { ...v, fase: 'escena' }); pvi(false); pf(null); pv('escena'); } if (m.t === 'inicio') { ps(v => v && { ...v, fase: 'juego' }); pi(m); pf(null); pv('juego'); } if (m.t === 'cortada') { pi(null); pv('sala'); musica('menu'); avisa('Volvieron a la sala'); }
-      if (m.t === 'gesto') { dicho.current[m.id] = { t: GESTOS[m.g].t, h: Date.now() }; tic(n => n + 1); setTimeout(() => tic(n => n + 1), 2300); }
+      if (m.t === 'gesto') { const quien = gente.current.find(g => g.id === m.id)?.char; if (quien) habla(quien, GESTOS[m.g].t, { canal: 'g' + m.id }); dicho.current[m.id] = { t: GESTOS[m.g].t, h: Date.now() }; tic(n => n + 1); setTimeout(() => tic(n => n + 1), 2300); }
     });
     return () => { r.cerrar(); document.title = 'Cooperium'; };
   }, []);
@@ -71,7 +71,7 @@ export function Sala({ codigo, alSalir }) {
 const ultimo = { current: 'n1' };
 function Persona({ g, yo, host, di, alCerrar }) {
   if (!g) return null; const mio = g.id === yo, P = PERSONAJES[g.char];
-  return <Hoja titulo={mio ? 'Di algo' : g.nick} alCerrar={alCerrar}>{mio ? <div class="frases">{GESTOS.map((q, i) => <button key={i} type="button" onClick={() => { toca('gesto'); di({ t: 'gesto', g: i }); alCerrar(); }}>{q.t}</button>)}</div> : <><p class="fila"><Ficha c={g.char} t={56} /><span>Juega con <b>{P.n}</b> y lleva {g.estrellas} {g.estrellas === 1 ? 'estrella' : 'estrellas'}.</span></p>
+  return <Hoja titulo={mio ? 'Di algo' : g.nick} alCerrar={alCerrar}>{mio ? <div class="frases">{GESTOS.map((q, i) => <button key={i} type="button" onClick={() => { if (!E.ajustes.voces) toca('gesto'); di({ t: 'gesto', g: i }); alCerrar(); }}>{q.t}</button>)}</div> : <><p class="fila"><Ficha c={g.char} t={56} /><span>Juega con <b>{P.n}</b> y lleva {g.estrellas} {g.estrellas === 1 ? 'estrella' : 'estrellas'}.</span></p>
     <Btn clase="ancho agua" onClick={() => pide('/amigos', { codigo: g.code }).then(r => { avisa(r.estado === 'amigo' ? `${g.nick} ya es tu amigo` : `Solicitud enviada a ${g.nick}`); alCerrar(); }).catch(e => avisa(e.message, { tipo: 'mal' }))}><Icono n="personaMas" />Agregar a amigos</Btn>
     {host && <><Btn clase="ancho uva" onClick={() => { di({ t: 'mando', id: g.id }); alCerrar(); }}><Icono n="corona" />Pasarle el mando</Btn><Seguro clase="ancho rojo" t="Sacar de la sala" al={() => { di({ t: 'sacar', id: g.id }); alCerrar(); }} /></>}</>}</Hoja>;
 }

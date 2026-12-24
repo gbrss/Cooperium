@@ -8,6 +8,7 @@
     "build": "astro build",
     "arte": "node art/exportar.mjs",
     "musica": "python3 art/musica/componer.py",
+    "voces": "python3 art/voces/generar.py",
     "test": "node --test test/*.test.js",
     "deploy": "astro build && wrangler deploy"
   },

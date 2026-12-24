@@ -2,7 +2,7 @@
 import { PERSONAJES, LISTA } from "../../shared/personajes.js";
 import { PALABRAS } from "../../shared/palabras.js";
 import R from "../datos/retratos.json";
-import { toca, despierta } from "../juego/sonido.js";
+import { toca, habla, despierta } from "../juego/sonido.js";
 import { instala } from "./instalar.js";
 
 const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)], quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -15,7 +15,7 @@ const heroe = $(".heroe"), barra = $("[data-barra]"); new IntersectionObserver((
 
 /* Cada personaje salta y suena con su nota: los ocho juntos son una marimba */
 const NOTA = Object.fromEntries(["pomelo", "aji", "boldo", "miga", "trigo", "nube", "cielo", "ola"].map((c, i) => [c, i]));
-$$(".per").forEach((b) => b.addEventListener("click", () => { toca("elige", { n: NOTA[b.dataset.c] }); b.classList.remove("alegre"); void b.offsetWidth; b.classList.add("alegre"); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove("alegre"), 1100); }));
+$$(".per").forEach((b) => b.addEventListener("click", () => { toca("elige", { n: NOTA[b.dataset.c] }); habla(b.dataset.c, PERSONAJES[b.dataset.c].cita, { canal: "ficha" }); b.classList.remove("alegre"); void b.offsetWidth; b.classList.add("alegre"); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove("alegre"), 1100); }));
 if (!quieto) setInterval(() => { if (document.hidden || scrollY > innerHeight * 0.7) return; const l = $$(".per:not(.alegre)"), b = l[Math.floor(Math.random() * l.length)]; b.classList.add("alegre"); setTimeout(() => b.classList.remove("alegre"), 1100); }, 3800);
 
 /* Profundidad: el paisaje se corre con el puntero y con el desplazamiento */
@@ -33,7 +33,7 @@ function elige(c, foco) {
   $("[data-nombre]").textContent = P.n; $("[data-animal]").textContent = P.animal; $("[data-lema]").textContent = P.a; $("[data-hab]").innerHTML = `<b>${P.hab}:</b> ${P.habT}`; $("[data-debil]").innerHTML = `<b>Su debilidad:</b> ${P.debil}`;
   $$("[role=radio]", el).forEach((b) => { const on = b.dataset.c === c; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; if (on && foco) b.focus(); });
 }
-$$("[role=radio]", el).forEach((b, i) => { b.tabIndex = i ? -1 : 0; b.addEventListener("click", () => { toca("elige", { n: i }); elige(b.dataset.c); }); b.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = (i + d + 8) % 8; toca("elige", { n }); elige(LISTA[n], true); } }); });
+$$("[role=radio]", el).forEach((b, i) => { b.tabIndex = i ? -1 : 0; b.addEventListener("click", () => { toca("elige", { n: i }); habla(b.dataset.c, PERSONAJES[b.dataset.c].cita, { canal: "ficha" }); elige(b.dataset.c); }); b.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = (i + d + 8) % 8; toca("elige", { n }); elige(LISTA[n], true); } }); });
 
 /* La palabra de la sala va cambiando */
 const pal = $("[data-palabra]"), muestra = ["TORTUGA", "PIANO", "VOLCÁN", "MANZANA", "COMETA", "PINGÜINO"].filter((p) => PALABRAS.length); let k = 0;

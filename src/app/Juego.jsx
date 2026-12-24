@@ -5,7 +5,7 @@ import { NIVELES, reloj, E, cambia } from './nucleo.js';
 import { GESTOS } from '../../shared/gestos.js';
 import { Ficha, Hoja, Btn, Interruptor } from './piezas.jsx';
 import { Icono } from './iconos.jsx';
-import { toca, musica, tension, ambiente } from '../juego/sonido.js';
+import { toca, musica, tension, ambiente, habla, calla } from '../juego/sonido.js';
 
 const VERBO = { reparar: 'Reparar', parchar: 'Parchar', apagar: 'Apagar', conectar: 'Conectar', levantar: 'Levantar', enlazar: 'Enlazar' };
 /**
@@ -28,7 +28,7 @@ export function Juego({ canal, inicio, anfitrion, alFin, alSalir }) {
       for (const p of d.gente) { const e = H['g' + p.id]; if (e) e.dataset.s = p.caido ? 'cae' : p.hace || p.puesto ? 'ocupa' : ''; }
       tension(d.casco < 32 || d.enlace || inicio.nivel === 'n5' ? 1 : 0);
     };
-    const p = (P.current = new Partida({ lienzo: lienzo.current, canal, son: Object.assign((n, o) => toca(n, o), { ambiente }), avisa: { hud, tip: t => vivo && ptip(t), fin: m => vivo && alFin(m), listo: ms => { if (!vivo) return; pl(true); const go = q => { if (!vivo) return; if (q > 0) { pc(q); toca('cuenta', { n: q }); tc = setTimeout(() => go(q - 1), 1000); } else { pc('¡Ya!'); toca('ya'); tc = setTimeout(() => pc(null), 700); } }; const s = Math.min(3, Math.floor(ms / 1000)); tc = setTimeout(() => go(s), Math.max(0, ms - s * 1000)); }, cartel: (a, b, q) => { if (!vivo) return; const id = Date.now(); pcar({ a, b, q, id }); setTimeout(() => vivo && pcar(c => c?.id === id ? null : c), 2300); } } }));
+    const p = (P.current = new Partida({ lienzo: lienzo.current, canal, son: Object.assign((n, o) => toca(n, o), { ambiente, voz: habla }), avisa: { hud, tip: t => vivo && ptip(t), fin: m => vivo && alFin(m), listo: ms => { if (!vivo) return; pl(true); const go = q => { if (!vivo) return; if (q > 0) { pc(q); toca('cuenta', { n: q }); tc = setTimeout(() => go(q - 1), 1000); } else { pc('¡Ya!'); toca('ya'); tc = setTimeout(() => pc(null), 700); } }; const s = Math.min(3, Math.floor(ms / 1000)); tc = setTimeout(() => go(s), Math.max(0, ms - s * 1000)); }, cartel: (a, b, q) => { if (!vivo) return; const id = Date.now(); pcar({ a, b, q, id }); setTimeout(() => vivo && pcar(c => c?.id === id ? null : c), 2300); } } }));
     const mide = () => { const v = innerHeight > innerWidth, cs = getComputedStyle(document.documentElement), sa = parseFloat(cs.getPropertyValue('--sab')) || 0; p.E.margen = v ? { arriba: 104, abajo: Math.min(210, innerHeight * .25) + sa, lados: 0 } : { arriba: innerHeight > 620 ? 78 : 58, abajo: innerHeight > 620 ? 26 : 4, lados: 0 }; if (p.E.capas) p.E.medir(); };
     mide(); const ro = new ResizeObserver(mide); ro.observe(lienzo.current);
     p.empezar(inicio).then(() => { mide(); }); const quita = canal.al?.(m => { if (m.t === 'red') { pr(m.on); return; } p.recibir(m); }); if (solo) canal.oye = m => p.recibir(m);
@@ -66,6 +66,7 @@ export function Juego({ canal, inicio, anfitrion, alFin, alSalir }) {
       {!solo && <p class="nota">La nave sigue volando mientras lees esto.</p>}
       <Interruptor on={E.ajustes.musica} al={v => { cambia({ ajustes: { ...E.ajustes, musica: v ? 1 : 0 } }); musica('nave'); }}>Música</Interruptor>
       <Interruptor on={E.ajustes.sonido} al={v => cambia({ ajustes: { ...E.ajustes, sonido: v ? 1 : 0 } })}>Sonidos</Interruptor>
+      <Interruptor on={E.ajustes.voces} al={v => { cambia({ ajustes: { ...E.ajustes, voces: v ? 1 : 0 } }); if (!v) calla(); }}>Voces</Interruptor>
       <Btn clase="ancho" onClick={() => pm(false)}>Seguir jugando</Btn>
       <Btn clase="ancho uva" onClick={() => { pm(false); alSalir(); }}>{solo ? 'Dejar la misión' : anfitrion ? 'Terminar para todos' : 'Salir de la sala'}</Btn></Hoja>}
   </main>;

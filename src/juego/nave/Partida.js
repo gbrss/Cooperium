@@ -5,7 +5,7 @@ import { Nave, HACER } from '../../../shared/nave/simulacion.js';
 import { paso } from '../../../shared/nave/movimiento.js';
 import { NIVELES } from '../../../shared/nave/niveles.js';
 import { CUBIERTAS } from '../../../shared/nave/mapa.js';
-import { GESTOS } from '../../../shared/gestos.js';
+import { GESTOS, LATA_DICE } from '../../../shared/gestos.js';
 
 const objetivo = Nave.prototype.objetivo, vibra = p => { try { navigator.vibrate?.(p); } catch {} };
 export class Partida {
@@ -19,7 +19,7 @@ export class Partida {
     const foto = typeof m.t === 'number'; if (!this.guia) { if (!foto) this.cola.push(m); return; }
     if (Array.isArray(m)) { if (m[0] === 'c' && this.yo) Object.assign(this.yo, { x: m[1], y: m[2], d: m[3], esc: m[4], vx: 0 }); if (m[0] === 'p') this.ping = performance.now() - m[1]; return; }
     if (foto) { this.toma(m); if (m.ev) for (const v of m.ev) this.evento(v); }
-    if (m.t === 'gesto') { this.E.gesto(m.id, GESTOS[m.g].t, performance.now()); this.son?.('gesto', { n: m.g }); }
+    if (m.t === 'gesto') { this.E.gesto(m.id, GESTOS[m.g].t, performance.now()); const quien = this.inicio.gente.find(g => g.id === m.id)?.char; if (!(quien && this.son?.voz?.(quien, GESTOS[m.g].t, { canal: 'g' + m.id, bajo: m.id !== this.id }))) this.son?.('gesto', { n: m.g }); }
     if (m.t === 'fin') { this.fin = m; setTimeout(() => this.viva && this.avisa.fin(m), m.r.gano ? 2900 : 2500); }
   }
   toma(f) {
@@ -65,7 +65,7 @@ export class Partida {
     for (const b of this.E.lista || []) { const q = Math.hypot(b.x - x, b.y - 30 - y); if (q < d) { d = q; m = b; } }
     if (m) this.lata(m.o.tipo === 'caldera' ? 'caldera' : m.o.tipo === 'escudo' ? 'escudo' : 'falla', m.id); else if (Math.hypot(700 - x, 1340 - y) < 150) this.lata('caldera'); else if (Math.hypot(700 - x, 430 - y) < 120) this.lata('escudo'); else return false; return true;
   }
-  lata(q = 'ven', id = 0) { this.canal.enviar(['o', q, id]); this.son?.('lata'); this.E.gesto(100, { falla: '¡Bip! Voy', caldera: '¡Bip! Café', escudo: '¡Bip! Escudo', ven: '¡Bip! Contigo' }[q], performance.now()); this.guia.evento({ e: 'orden' }, true); }
+  lata(q = 'ven', id = 0) { this.canal.enviar(['o', q, id]); if (!this.son?.voz?.('lata', LATA_DICE[q], { canal: 'g100' })) this.son?.('lata'); this.E.gesto(100, LATA_DICE[q], performance.now()); this.guia.evento({ e: 'orden' }, true); }
 
   manda(ya) { const y = this.yo, a = performance.now(), k = [Math.round(y.x), Math.round(y.y), y.d, y.esc, y.dir, y.mov].join(); if (k === this.env.k || (!ya && a - this.env.t < 66)) return; this.env = { t: a, k }; this.canal.enviar(['m', Math.round(y.x), Math.round(y.y), y.d, y.esc, y.dir, y.mov]); }
   pausa(on) { this.quieta = on; this.canal.pausa?.(on); }

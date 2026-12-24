@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { PERSONAJES, LISTA } from '../../shared/personajes.js';
 import { limpiarApodo } from '../../shared/apodo.js';
 import { Retrato, Ficha, Btn } from './piezas.jsx';
-import { toca } from '../juego/sonido.js';
+import { toca, habla } from '../juego/sonido.js';
 
 /** Vitrina: el personaje en su hogar, con su nombre en grande. */
 export function Vitrina({ c, arriba, feliz }) {
@@ -13,7 +13,7 @@ export function Vitrina({ c, arriba, feliz }) {
 export const Habilidad = ({ c }) => { const P = PERSONAJES[c]; return <div class="quien" key={c}><h2>{P.a}</h2><p><strong style={{ color: P.bg }}>{P.hab}:</strong> {P.habT}</p></div>; };
 /** Las 8 fichas. ocupados: { miga: { nick, listo } } */
 export function Fichas({ c, al, ocupados = {}, fijo = false }) {
-  return <div class="fichas" role="radiogroup" aria-label="Personaje">{LISTA.map(k => { const o = ocupados[k]; return <button key={k} type="button" role="radio" aria-checked={k === c} aria-label={PERSONAJES[k].n + (o ? `, lo tiene ${o.nick}` : '')} disabled={!!o || fijo} class={o ? 'ajena' : ''} onClick={() => { if (k !== c) { toca('elige', { n: LISTA.indexOf(k) }); al(k); } }}><Ficha c={k} t={74} />{o && <span class={o.listo ? 'listo' : ''}>{o.nick}</span>}</button>; })}</div>;
+  return <div class="fichas" role="radiogroup" aria-label="Personaje">{LISTA.map(k => { const o = ocupados[k]; return <button key={k} type="button" role="radio" aria-checked={k === c} aria-label={PERSONAJES[k].n + (o ? `, lo tiene ${o.nick}` : '')} disabled={!!o || fijo} class={o ? 'ajena' : ''} onClick={() => { habla(k, PERSONAJES[k].cita, { canal: 'ficha' }); if (k !== c) { toca('elige', { n: LISTA.indexOf(k) }); al(k); } }}><Ficha c={k} t={74} />{o && <span class={o.listo ? 'listo' : ''}>{o.nick}</span>}</button>; })}</div>;
 }
 /** Primera vez: apodo y personaje. */
 export function Bienvenida({ titulo, sub, alListo, inicial = 'miga', google, alGoogle }) {
