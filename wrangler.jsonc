@@ -16,6 +16,6 @@
   // Una sala = un Durable Object
   "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
-  // Sin id: Cloudflare crea la base la primera vez que se publica y la deja enlazada
-  "d1_databases": [{ "binding": "DB", "database_name": "cooperium" }]
+  // Base de datos D1 (las tablas se crean solas en el primer uso). Si despliegas en otra cuenta, borra el id
+  "d1_databases": [{ "binding": "DB", "database_name": "cooperium", "database_id": "f22057af-8c19-4e65-9bf0-584b5057ae26" }]
 }

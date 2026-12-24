@@ -149,7 +149,7 @@ npm run dev                                         # http://localhost:8787
 ## ☁️ Publicar en Cloudflare
 
 1. En el panel de Cloudflare: **Workers & Pages → Create → Import a repository** y elige este repositorio.
-2. **Build command:** `npm run build` · **Deploy command:** `npx wrangler deploy`. La base D1 `cooperium` se crea sola en la primera publicación.
+2. **Build command:** `npm run build` · **Deploy command:** `npx wrangler deploy`. La base D1 va enlazada en `wrangler.jsonc`; si usas otra cuenta, borra `database_id` y Cloudflare crea una nueva al publicar.
 3. En el Worker: **Settings → Variables and Secrets**, agrega estos secretos.
 
 | Secreto | Para qué |
