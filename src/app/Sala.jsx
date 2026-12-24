@@ -25,7 +25,7 @@ export function Invitar({ codigo, alCerrar, gente = [] }) {
 }
 
 export function Sala({ codigo, alSalir }) {
-  usa(); const red = useRef(), [s, ps] = useState(null), [en, pe] = useState(true), [hoja, ph] = useState(null), [vista, pv] = useState('sala'), [ini, pi] = useState(null), [fin, pf] = useState(null), [visto, pvi] = useState(false), [quien, pq] = useState(null), dicho = useRef({}), gente = useRef([]), [, tic] = useState(0);
+  usa(); const red = useRef(), [s, ps] = useState(null), [en, pe] = useState(true), [hoja, ph] = useState(null), [vista, pv] = useState('sala'), [ini, pi] = useState(null), [fin, pf] = useState(null), [visto, pvi] = useState(false), [quien, pq] = useState(null), [intro, pin] = useState(null), dicho = useRef({}), gente = useRef([]), [, tic] = useState(0);
   useEffect(() => {
     const r = (red.current = new Red(codigo)); musica('menu'); history.replaceState(null, '', `/sala/${codigo}`); document.title = `Sala ${codigo} · Cooperium`; guarda('sala', codigo);
     r.al(m => {
@@ -49,7 +49,8 @@ export function Sala({ codigo, alSalir }) {
   if (!s || !yo) return <main class="espera"><img src="/img/cafetera.webp" alt="" width="130" /><p>{en ? `Entrando a ${codigo}...` : 'Buscando señal...'}</p><Btn clase="uva chico" onClick={() => salir()}>Volver</Btn></main>;
   function salir() { guarda('sala', null); red.current.cerrar(); alSalir(); }
   function refresca() { pide('/yo').then(r => cambia({ yo: r.yo })).catch(() => {}); }
-  if (vista === 'mapa') return <Mapa yo={E.yo} modo="coop" inicial={s.nivel} suave={s.suave} alSuave={v => di({ t: 'ajuste', suave: v ? 1 : 0 })} alVolver={() => pv('sala')} boton="Elegir esta" alElegir={n => { di({ t: 'nivel', nivel: n }); pv('sala'); }} />;
+  if (vista === 'intro') return <Relato nivel={intro} alTerminar={() => pv('mapa')} />;
+  if (vista === 'mapa') return <Mapa yo={E.yo} modo="coop" inicial={intro || s.nivel} suave={s.suave} alSuave={v => di({ t: 'ajuste', suave: v ? 1 : 0 })} alVolver={() => { pin(null); pv('sala'); }} alIntro={n => { pin(n); pv('intro'); }} boton="Elegir esta" alElegir={n => { di({ t: 'nivel', nivel: n }); pin(null); pv('sala'); }} />;
 
   const otros = s.gente.filter(g => g.id !== s.yo), listos = s.gente.filter(g => g.listo || g.host).length, todos = otros.every(g => g.listo), ocupados = Object.fromEntries(otros.map(g => [g.char, { nick: g.nick, listo: g.listo }])), habla = id => dicho.current[id] && Date.now() - dicho.current[id].h < 2200 ? dicho.current[id].t : null;
   return <main class="elegir sala" style={{ '--deep': PERSONAJES[yo.char].deep }}>

@@ -84,7 +84,7 @@ Dibujos, música y efectos son originales y se generan con código desde la carp
 
 ### 🎙️ Cada quien con su voz
 
-El cuento, los ocho y Lata hablan en la historia, en las frases rápidas y al elegir personaje: Miga aguda y decidida, Trigo como un niño tímido, Boldo grave y tranquilo (y con la boca llena cuando corresponde), Lata desde dentro de su lata y con sus pitidos. Se apagan desde los ajustes o desde la misma escena, la música baja mientras alguien habla y quedan guardadas para jugar sin conexión.
+El cuento, los ocho y Lata hablan en la historia, en las frases rápidas y al elegir personaje: Miga aguda y decidida, Trigo como un niño tímido, Boldo grave y tranquilo (y con la boca llena cuando corresponde), Lata desde dentro de su lata y con sus pitidos. Cada escena se puede repetir desde el principio, y la intro de cada misión se vuelve a oír desde el mapa. Se apagan desde los ajustes o desde la misma escena, la música baja mientras alguien habla y quedan guardadas para jugar sin conexión.
 
 Las voces son sintéticas: salen de [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (licencia OpenRAIL-M), con una voz distinta para cada personaje definida en `art/voces/voces.py`. De cada frase se graban varias tomas y queda la que mejor se entiende, pregunta o exclama. Al cambiar un diálogo, `npm test` avisa qué frases faltan por grabar.
 
