@@ -1,0 +1,125 @@
+---
+import Base from "../layouts/Base.astro";
+import Retrato from "../piezas/Retrato.astro";
+import R from "../datos/retratos.json";
+import C from "../datos/portada.json";
+import { PERSONAJES, LISTA } from "../../shared/personajes.js";
+import { LOGROS } from "../../shared/logros.js";
+import { TESOROS } from "../../shared/nave/niveles.js";
+import "../estilos/portada.css";
+
+// Dónde se para cada quien: en vertical en dos filas (lienzo de 920 x 1040) y en horizontal en una (1200 x 630).
+const ALTO = { ola: [800, 862, 0.93], cielo: [588, 862, 0.97], pomelo: [144, 862, 0.98], aji: [296, 862, 0.9], trigo: [572, 1004, 0.9], nube: [786, 1000, 0.94], boldo: [172, 1004, 0.92], miga: [384, 1014, 0.95] };
+const ANCHO = { pomelo: [118, 604, 0.72], aji: [266, 606, 0.72], boldo: [410, 608, 0.74], miga: [556, 612, 0.8], trigo: [706, 610, 0.76], nube: [858, 608, 0.76], cielo: [990, 604, 0.7], ola: [1118, 606, 0.7] };
+const PECHO = { ola: [8, -150], cielo: [0, -214], pomelo: [50, -232], aji: [8, -112], nube: [2, -58], trigo: [0, -80], boldo: [0, -52], miga: [0, -94] };
+const sitio = (c) => { const r = R[c], q = ([x, y, k], alto) => [x + r.x * k, alto - (y + (r.y + r.h) * k), r.w * k].map((v) => v.toFixed(1)), a = q(ALTO[c], 1040), b = q(ANCHO[c], 630); return `--l:${a[0]};--b:${a[1]};--w:${a[2]};--L:${b[0]};--B:${b[1]};--W:${b[2]};--pie:${((-r.x / r.w) * 100).toFixed(1)}%`; };
+const hilo = (pos, orden) => { const p = orden.map((c) => [pos[c][0] + PECHO[c][0] * pos[c][2], pos[c][1] + PECHO[c][1] * pos[c][2]]); return p.map(([x, y], i) => { if (!i) return `M${x.toFixed(1)} ${y.toFixed(1)}`; const [a, b] = p[i - 1]; return `Q${((a + x) / 2).toFixed(1)} ${((b + y) / 2 + Math.min(64, Math.hypot(x - a, y - b) * 0.24)).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`; }).join(""); };
+const nudos = (pos, orden) => orden.map((c) => [pos[c][0] + PECHO[c][0] * pos[c][2], pos[c][1] + PECHO[c][1] * pos[c][2]]);
+const FILA1 = ["pomelo", "aji", "cielo", "ola"], FILA2 = ["boldo", "miga", "trigo", "nube"], TODOS = ["pomelo", "aji", "boldo", "miga", "trigo", "nube", "cielo", "ola"];
+const HILOS = [["alto", "atras", ALTO, FILA1, "0 0 920 1040"], ["alto", "", ALTO, FILA2, "0 0 920 1040"], ["ancho", "", ANCHO, TODOS, "0 0 1200 630"]];
+const TAREAS = [["saco", "Echar café a la caldera para que la nave no se detenga"], ["parche", "Tapar las grietas antes de que se vaya el aire"], ["extintor", "Apagar los incendios que se propagan"], ["cable", "Unir los cables: dos personas, una en cada punta"], ["escudo", "Girar el escudo contra la lluvia de piedras"], ["polizon", "Echar a los polizones, que muerden de todo"]];
+const MUNDOS = [["nave", "Nave en emergencia", "Una cafetera espacial, cinco misiones y un remolino que se lo traga todo.", "#ff9a4d", 1], ["cocina", "Cocina de locos", "Un restaurante sobre una tortuga que no se queda quieta.", "#ff5f6d"], ["castillo", "Defensa del castillo", "Un castillo de arena, la marea y muchas sombras con mal genio.", "#ffd154"], ["mar", "Expedición submarina", "Un solo tanque de aire para todo el equipo.", "#3fd3d0"], ["cumbre", "Cordada de montaña", "Todos amarrados a la misma cuerda: si cae uno, tiran los demás.", "#b9c2ff"]];
+const M = Object.keys(LOGROS), corte = Math.ceil(M.length / 2), m0 = PERSONAJES.miga;
+---
+<Base clase="portada" color="#1f8fa8">
+  <Fragment slot="head">
+    <link rel="preload" as="image" href="/img/logo.webp" fetchpriority="high" />
+    <script is:inline>document.documentElement.classList.add("js")</script>
+  </Fragment>
+
+  <div class="barra-fija" data-barra><a href="#inicio" aria-label="Volver arriba"><img src="/img/logo.webp" alt="Cooperium" width="150" height="29" /></a><a class="btn chico" href="/jugar/">¡A jugar!</a></div>
+
+  <header class="heroe" id="inicio">
+    <div class="paisaje" aria-hidden="true">
+      <i class="rayos"></i><i class="sol"></i>
+      {[[8, 150, 0, 0.9], [22, 190, -70, 0.55], [38, 128, -30, 0.7], [16, 230, -160, 0.42], [30, 170, -115, 1.05]].map(([y, d, r, k]) => <img class="nube" src="/img/portada/nube.webp" alt="" width={C.nube[2]} height={C.nube[3]} style={`--y:${y}%;--d:${d}s;--r:${r}s;--k:${k}`} />)}
+      <img class="montes" src="/img/portada/montes.webp" alt="" width={C.montes[2]} height={C.montes[3]} />
+      <div class="mar"><i></i><i></i></div>
+      <img class="castillo" src="/img/portada/castillo.webp" alt="" width={C.castillo[2]} height={C.castillo[3]} />
+      <picture><source media="(min-aspect-ratio: 1/1)" srcset="/img/portada/lomaAncha.webp" /><img class="loma" src="/img/portada/lomaAlta.webp" alt="" width="920" height="300" /></picture>
+      <span class="tortuga"><i></i><i></i><i></i><img src="/img/portada/tortuga.webp" alt="" width={C.tortuga[2]} height={C.tortuga[3]} /></span>
+    </div>
+    <div class="titular">
+      <h1><img src="/img/logo.webp" alt="Cooperium" width="1383" height="266" fetchpriority="high" /><span>El juego que se gana entre todos</span></h1>
+      <p>De 2 a 8 personas, cada una en su pantalla. O en solitario, con un robot de copiloto.</p>
+      <div class="acciones"><a class="btn" href="/jugar/">¡A jugar!</a><a class="btn crema" href="#nave">Ver una partida</a></div>
+    </div>
+    <div class="grupo" data-grupo>
+      {FILA1.map((c) => <button type="button" class="per" data-c={c} style={sitio(c)} aria-label={`Saludar a ${PERSONAJES[c].n}`}><Retrato c={c} lento={false} decora /></button>)}
+      <Fragment set:html={HILOS.slice(0, 1).map(([q, k, pos, o, vb]) => `<svg class="hilo ${q}" viewBox="${vb}" aria-hidden="true"><path d="${hilo(pos, o)}"/><path d="${hilo(pos, o)}"/><path d="${hilo(pos, o)}"/><path class="chispa" d="${hilo(pos, o)}"/></svg>`).join("")} />
+      {FILA2.map((c) => <button type="button" class="per" data-c={c} style={sitio(c)} aria-label={`Saludar a ${PERSONAJES[c].n}`}><Retrato c={c} lento={false} decora /></button>)}
+      <Fragment set:html={HILOS.slice(1).map(([q, k, pos, o, vb]) => `<svg class="hilo ${q}" viewBox="${vb}" aria-hidden="true"><path d="${hilo(pos, o)}"/><path d="${hilo(pos, o)}"/><path d="${hilo(pos, o)}"/><path class="chispa" d="${hilo(pos, o)}"/>${nudos(pos, o).map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8"/>`).join("")}</svg>`).join("")} />
+    </div>
+  </header>
+
+  <main>
+    <section class="nave" id="nave">
+      <div class="cuerpo">
+        <div class="texto" data-ve>
+          <h2>Una cafetera espacial que se cae a pedazos</h2>
+          <p>En la Nave todo falla al mismo tiempo y nadie alcanza a estar en todas partes. Hay que repartirse:</p>
+          <ul class="tareas">{TAREAS.map(([i, t]) => <li><img src={`/img/cosas/${i}.webp`} alt="" width="44" height="44" loading="lazy" />{t}</li>)}</ul>
+        </div>
+        <figure class="pantalla" data-ve>
+          <div class="marco"><canvas data-demo role="img" aria-label="Partida de demostración: ocho personajes corren por la nave arreglando fallas"></canvas><img class="previa" src="/img/mundos/nave.webp" alt="" loading="lazy" />
+            <div class="tira"><div class="via"><i data-avance></i><img data-cohete src="/img/cafetera.webp" alt="" /></div><span class="mide casco"><i data-casco></i></span><span class="mide presion"><i data-presion></i></span></div></div>
+          <figcaption>Es el juego de verdad: ocho robots están en plena misión.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="quienes" id="personajes" data-elige style={`--bg:${m0.bg};--deep:${m0.deep};--c:${m0.c}`}>
+      <div class="escaparate"><img class="hogar" data-hogar src="/img/hab/miga.webp" alt="" width="420" height="860" loading="lazy" /><div class="quien-es" data-quien><Retrato c="miga" /></div></div>
+      <div class="ficha-de" data-ve>
+        <h2 class="sr">Los ocho personajes</h2>
+        <p class="nombre" data-nombre aria-live="polite">{m0.n}</p>
+        <p class="animal"><span data-animal>{m0.animal}</span></p>
+        <h3 data-lema>{m0.a}</h3>
+        <p data-hab><b>{m0.hab}:</b> {m0.habT}</p>
+        <p data-debil><b>Su debilidad:</b> {m0.debil}</p>
+        <div class="tokens" role="radiogroup" aria-label="Personajes">{LISTA.map((c, i) => <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} data-c={c} aria-label={PERSONAJES[c].n}><img src={`/img/tok/${c}.webp`} alt="" width="74" height="74" loading="lazy" /></button>)}</div>
+      </div>
+    </section>
+
+    <section class="pasos" id="como">
+      <div class="cuerpo">
+        <h2 data-ve>Reunir al equipo es así de fácil</h2>
+        <ol>
+          <li data-ve><div class="cuadro uno"><small>Tu sala se llama</small><b data-palabra>TORTUGA</b></div><h3>Crea una sala</h3><p>Te toca una palabra fácil de recordar y de decir en voz alta.</p></li>
+          <li data-ve><div class="cuadro dos"><div class="mensaje"><img src="/og/miga.jpg" alt="" width="1200" height="630" loading="lazy" /><b>Yani te espera en la sala TORTUGA</b><span>¡Corran, que se nos cae la nave!</span></div></div><h3>Comparte el enlace</h3><p>Se abre en el navegador del celular o del computador. Sin instalar nada y sin registrarse.</p></li>
+          <li data-ve><div class="cuadro tres">{["ola", "aji", "nube"].map((c) => <span><img src={`/img/tok/${c}.webp`} alt="" width="64" height="64" loading="lazy" /></span>)}<svg viewBox="0 0 300 60" aria-hidden="true"><path d="M50 14Q100 62 150 14T250 14" /></svg></div><h3>Repártanse el trabajo</h3><p>Cada quien maneja a su personaje en su propia pantalla. Se gana en equipo, o no se gana.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="mundos" id="mundos">
+      <div class="cuerpo">
+        <div class="intro" data-ve><img class="corazon" src="/img/corazon-5.webp" alt="" width="512" height="480" loading="lazy" /><div><h2>El corazón se partió en cinco</h2><p>Una noche se cortó el hilo de luz y los pedazos del corazón de Cooperium salieron volando. Cada mundo esconde uno, y nadie puede traerlo sin ayuda.</p></div></div>
+      </div>
+      <ul class="carril" tabindex="0" aria-label="Los cinco mundos">{MUNDOS.map(([k, n, t, c, on]) => <li style={`--c:${c}`} data-ve><img src={`/img/mundos/${k}.webp`} alt="" width="920" height="600" loading="lazy" /><div><span class:list={["estado", { on }]}>{on ? "Ya se puede jugar" : "En construcción"}</span><h3>{n}</h3><p>{t}</p></div></li>)}</ul>
+    </section>
+
+    <section class="premios" id="premios">
+      <div class="cuerpo"><h2 data-ve>Lo que ganan se queda con ustedes</h2><p data-ve>{M.length} logros, {Object.keys(TESOROS).length} tesoros escondidos, cascos y broches para tu personaje. Con tu cuenta de Google, tu avance te sigue a cualquier equipo.</p></div>
+      <div class="vitrinas" aria-hidden="true">{[M.slice(0, corte), M.slice(corte)].map((l, i) => <div class="cinta" style={`--s:${i ? "reverse" : "normal"}`}>{[0, 1].map(() => <div>{l.map((id) => <img src={`/img/logros/${id}.webp`} alt="" width="104" height="104" loading="lazy" />)}</div>)}</div>)}</div>
+      <ul class="tesoros">{Object.entries(TESOROS).map(([id, t]) => <li data-ve><img src={`/img/tesoros/${id}.webp`} alt="" width="84" height="84" loading="lazy" /><b>{t.n}</b><span>{t.t}</span></li>)}</ul>
+    </section>
+
+    <section class="salida">
+      <div class="cielo-n" aria-hidden="true"><img class="despega" src="/img/cafetera.webp" alt="" width="426" height="698" loading="lazy" /><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="cuerpo" data-ve>
+        <h2>La caldera ya está caliente</h2><p>Falta que se suba el resto.</p>
+        <div class="acciones"><a class="btn" href="/jugar/">¡A jugar!</a><button type="button" class="btn crema" data-instalar hidden>Ponerlo en mi pantalla</button></div>
+        <p class="nota" data-iphone hidden>Para dejarlo como app en tu iPhone: abre esta página en Safari, toca Compartir y elige «Agregar a inicio».</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie-web">
+    <img src="/img/logo.webp" alt="Cooperium" width="170" height="33" loading="lazy" />
+    <nav aria-label="Información"><a href="/privacidad/">Privacidad</a><a href="/terminos/">Términos</a><a href="/privacidad/#escribenos">Escríbenos</a></nav>
+    <p>Hecho en Chile, con dibujos y música originales.</p>
+    <a class="engranaje" href="/admin/" aria-label="Administración" title="Administración"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10.30 4.49L10.57 1.90L13.43 1.90L13.70 4.49L16.11 5.49L18.13 3.85L20.15 5.87L18.51 7.89L19.51 10.30L22.10 10.57L22.10 13.43L19.51 13.70L18.51 16.11L20.15 18.13L18.13 20.15L16.11 18.51L13.70 19.51L13.43 22.10L10.57 22.10L10.30 19.51L7.89 18.51L5.87 20.15L3.85 18.13L5.49 16.11L4.49 13.70L1.90 13.43L1.90 10.57L4.49 10.30L5.49 7.89L3.85 5.87L5.87 3.85L7.89 5.49Z" /><circle cx="12" cy="12" r="3.1" /></svg></a>
+  </footer>
+  <script src="../scripts/portada.js"></script>
+</Base>

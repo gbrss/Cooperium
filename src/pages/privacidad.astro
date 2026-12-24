@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import "../estilos/portada.css";
+---
+<Base title="Privacidad · Cooperium" description="Qué guarda Cooperium, para qué y cómo borrarlo." clase="portada">
+  <main class="hoja-web">
+    <a href="/"><img src="/img/logo.webp" alt="Volver a la portada de Cooperium" width="1383" height="266" /></a>
+    <h1>Privacidad</h1>
+    <p>Cooperium es un proyecto independiente hecho en Chile. Para jugar no pedimos tu nombre, tu correo ni tu edad: basta un apodo. No hay publicidad ni programas que sigan tu actividad en otras páginas.</p>
+
+    <h2>Qué guardamos</h2>
+    <ul>
+      <li><b>Tu apodo y tu personaje,</b> con su casco y su broche. Es lo único que ven las demás personas.</li>
+      <li><b>Tu avance:</b> estrellas, logros, tesoros, totales y tus partidas terminadas.</li>
+      <li><b>Tus amistades</b> dentro del juego y las invitaciones a salas, que se borran al día siguiente.</li>
+      <li><b>Un identificador de tu cuenta de Google,</b> solo si decides entrar con ella. Es un número que nos permite reconocerte. No recibimos tu correo, tu nombre, tu foto ni tu contraseña.</li>
+      <li><b>Los mensajes que nos escribas</b> y el contacto que dejes, por un año como máximo.</li>
+      <li><b>Tu dirección de internet (IP),</b> por un día, para frenar abusos como la creación masiva de cuentas.</li>
+    </ul>
+
+    <h2>En tu equipo</h2>
+    <p>Usamos una sola cookie, necesaria para recordar tu sesión. Al entrar con Google se usa otra que dura diez minutos. Tu navegador también guarda los ajustes de sonido, las ayudas que ya viste y las partidas en solitario que falte enviar.</p>
+
+    <h2>Quién más participa</h2>
+    <p>El juego y su base de datos funcionan en Cloudflare, que presta el servicio desde sus centros de datos en distintos países. Google interviene solo si entras con tu cuenta. No vendemos ni compartimos tus datos con nadie más.</p>
+
+    <h2>Tus derechos</h2>
+    <p>En «Progreso» puedes ver tus datos, cambiar tu apodo y borrar tu cuenta completa en el momento. También puedes pedirnos una copia, una corrección, que dejemos de usarlos o que los borremos, con el formulario de abajo. Si no entras con Google y pasas más de un año sin jugar, tu cuenta se borra sola.</p>
+
+    <h2>Niñas y niños</h2>
+    <p>No hay chat libre: en la partida solo se envían frases ya escritas. Si tienes menos de 14 años, pídele permiso a tu mamá, a tu papá o a quien te cuide antes de jugar, y elige un apodo que no sea tu nombre. Si cuidas a alguien que juega aquí, puedes pedirnos que borremos su cuenta.</p>
+
+    <h2 id="escribenos">Escríbenos</h2>
+    <p>Para dudas, problemas o ideas, y para pedir algo sobre tus datos.</p>
+    <form data-mensaje>
+      <label>Tu mensaje<textarea class="campo" name="texto" required minlength="5" maxlength="1500"></textarea></label>
+      <label>Correo o teléfono, si quieres respuesta<input class="campo" name="contacto" maxlength="120" autocomplete="email" /></label>
+      <button class="btn">Enviar</button>
+      <p class="resp" role="status"></p>
+    </form>
+    <p>Última actualización: 24 de diciembre de 2026.</p>
+  </main>
+  <script>
+    const f = document.querySelector("[data-mensaje]") as HTMLFormElement, r = f.querySelector(".resp")!, b = f.querySelector("button")!;
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault(); b.disabled = true; r.textContent = "Enviando...";
+      try {
+        const x = await fetch("/api/mensaje", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(f))) }), j = await x.json();
+        if (!x.ok) throw new Error(j.error); f.reset(); r.textContent = "¡Gracias! Ya lo recibimos.";
+      } catch (err) { r.textContent = (err as Error).message || "No se pudo enviar. Revisa tu conexión."; }
+      b.disabled = false;
+    });
+  </script>
+</Base>

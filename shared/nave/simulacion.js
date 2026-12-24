@@ -28,6 +28,9 @@ export class Nave {
     const n = gente.length >= 6 ? 3 : gente.length >= 3 ? 2 : 1;
     for (let i = 0; i < n; i++) this.cosas.push({ id: this.sig++, tipo: 'extintor', d: PUESTOS.extintor.d, x: PUESTOS.extintor.x, puesto: 1, q: 0 });
   }
+  /** Guarda y recupera la partida completa: si el servidor se reinicia, se sigue donde iba. */
+  congelar() { const { N, jug, hechas, eventos, ...o } = this; return JSON.stringify({ ...o, jug: [...jug.values()], hechas: [...hechas] }); }
+  static revivir(t) { const o = JSON.parse(t), n = Object.create(Nave.prototype); return Object.assign(n, o, { N: NIVELES[o.nivel], jug: new Map(o.jug.map(p => [p.id, p])), hechas: new Set(o.hechas), eventos: [] }); }
   azar() { let t = (this.rs = (this.rs + 0x6d2b79f5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
   uno(l) { return l[Math.floor(this.azar() * l.length)]; }
   ev(e, o = {}) { this.eventos.push({ e, ...o }); }

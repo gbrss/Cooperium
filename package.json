@@ -11,11 +11,15 @@
     "test": "node --test test/*.test.js",
     "deploy": "astro build && wrangler deploy"
   },
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "dependencies": {
+    "@astrojs/preact": "^6.1.7",
     "@fontsource-variable/gabarito": "^5.3.1",
     "@fontsource/bagel-fat-one": "^5.3.1",
-    "drizzle-orm": "^0.45.4"
+    "drizzle-orm": "^0.45.4",
+    "preact": "^11.3.0"
   },
   "devDependencies": {
     "astro": "^7.5.3",

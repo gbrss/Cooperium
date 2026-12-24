@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cooperium",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "preview_urls": false,
+  // Limpieza diaria (UTC)
+  "triggers": { "crons": ["23 7 * * *"] },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/jugar", "/jugar/", "/sala/*", "/amigo/*", "/api/*", "/ws/*"]
+  },
+  // Una sala = un Durable Object
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
+  // Sin id: Cloudflare crea la base la primera vez que se publica y la deja enlazada
+  "d1_databases": [{ "binding": "DB", "database_name": "cooperium" }]
+}

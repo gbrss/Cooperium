@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import App from "../app/App.jsx";
+import "../estilos/app.css";
+---
+<Base title="Jugar · Cooperium" clase="app" color="#24123f">
+  <App client:only="preact"><main slot="fallback" class="espera"><img src="/img/cafetera.webp" alt="" width="130" height="190" /><p>Cooperium</p></main></App>
+  <noscript><main class="espera"><p>Cooperium necesita JavaScript para funcionar. Actívalo en tu navegador y vuelve a cargar.</p></main></noscript>
+</Base>

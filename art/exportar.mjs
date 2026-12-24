@@ -12,7 +12,7 @@ import * as P from './dibujo/props.mjs';
 import { habitat } from './dibujo/habitat.mjs';
 import { token } from './dibujo/icons.mjs';
 import { logo, label } from './dibujo/logo.mjs';
-import { fondo } from './dibujo/portada.mjs';
+import { fondo, CAPAS } from './dibujo/portada.mjs';
 import { ESCENAS } from './dibujo/escenas.mjs';
 import { medalla, fichaLata } from './dibujo/medallas.mjs';
 import { LOGROS } from '../shared/logros.js';
@@ -46,7 +46,7 @@ if (toca('nave')) {
   await guardar(sharp(await sharp(a).composite([{ input: h, blend: 'dest-out' }, { input: m }]).png().toBuffer()), 'img/juego/nave.webp', 84);
   const cosas = {
     saco: N.saco(), parche: N.parche(), extintor: N.extintor(), caja: N.caja(0, 0, 0), cajaRota: N.caja(0, 0, 1), grieta: N.grieta(), remiendo: N.remiendo(),
-    roca0: N.roca(0), roca1: N.roca(1), roca2: N.roca(2), pelusa0: N.pelusa(0), pelusa1: N.pelusa(1), pelusa2: N.pelusa(2), pelusa3: N.pelusa(3), fragmento: N.fragmento(),
+    roca0: N.roca(0), roca1: N.roca(1), roca2: N.roca(2), pelusa0: N.pelusa(0), pelusa1: N.pelusa(1), pelusa2: N.pelusa(2), pelusa3: N.pelusa(3), fragmento: N.fragmento(), llave: N.llave(), ...Object.fromEntries(Object.entries(N.GLOBOS).map(([n, f]) => [n, f()])),
     ...Object.fromEntries(Object.entries(N.TESOROS).map(([n, f]) => ['t_' + n, f()])),
   };
   const mapa = { cosas: await lamina(cosas, 'img/juego/cosas.webp', { k: 1, zona: [-140, -140, 280, 280], q: 88 }) };
@@ -77,6 +77,9 @@ if (toca('sitio')) {
   resetIds(); await suelto(fondo(0), 'img/portada.webp', { vb: [0, 0, 920, 1040], k: 1.6, q: 80 });
   di('sitio');
 }
+if (toca('portada')) { const R = {}; for (const [n, [vb, f]] of Object.entries(CAPAS)) { resetIds(); const s = f(); R[n] = vb || await caja(s, [-300, -400, 1500, 1400]); await suelto(s, `img/portada/${n}.webp`, { vb: R[n], k: n === 'lomaAncha' ? 1.2 : 1.7, q: 84 }); } json('src/datos/portada.json', R); di('portada'); }
+if (toca('cascos')) { const { conCasco } = await import('./dibujo/escenas.mjs'); for (const t of CASCOS) await suelto(conCasco('miga', { mood: 'happy' }, t), `img/cascos/${t}.webp`, { vb: [-124, -372, 248, 248], k: .9, q: 88 }); di('cascos'); }
+if (toca('cosas')) { for (const [n, f] of Object.entries({ saco: N.saco, parche: N.parche, extintor: N.extintor, llave: N.llave, polizon: () => N.pelusa(0), roca: () => N.roca(0), fragmento: N.fragmento, cable: N.GLOBOS.b_cable, escudo: N.GLOBOS.b_escudo })) await suelto(f(), `img/cosas/${n}.webp`, { k: 2, q: 88 }); di('cosas'); }
 if (toca('escenas')) { for (const [n, f] of Object.entries(ESCENAS)) await suelto(f(), `img/escenas/${n}.webp`, { vb: [0, 0, 1200, 900], k: 1.2, q: 80 }); di('escenas'); }
 /* Íconos de la app y vistas previas para compartir */
 if (toca('compartir')) {

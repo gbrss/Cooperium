@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import Retrato from "../piezas/Retrato.astro";
+import "../estilos/portada.css";
+---
+<Base title="No está aquí · Cooperium" noindex clase="portada perdida">
+  <main class="nada"><div><Retrato c="nube" lento={false} decora /></div><h1>Nube revisó dos veces</h1><p>Esta página no existe. Puede que el enlace venga cortado.</p><a class="btn" href="/">Volver a la portada</a></main>
+</Base>
+<style is:global>
+  .perdida { background: radial-gradient(90% 60% at 50% 30%, #7a4aa8, #2a1450 70%, #1a0c34); } .nada { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center; padding: 30px; } .nada > div { width: 230px; } .nada h1 { font-size: clamp(2.1rem, 8vw, 3.2rem); } .nada p { font-size: 1.16rem; color: #e0d4f0; } .nada .btn { margin-top: 10px; }
+</style>

@@ -2,6 +2,7 @@
 import { vol, flat, stroke, g, ell, blob, line, poly, limb, rrect, cloudy, furry, shine, sh, li, mix, uid, eye, INK } from './core.mjs';
 import { starPath } from './outfits.mjs';
 import { label } from './logo.mjs';
+import { DIBUJO } from './medallas.mjs';
 import { CUBIERTAS as Q, ESCALERAS, FUGAS, CAJAS, PUESTOS, REJILLAS, ANCHO, ALTO } from '../../shared/nave/mapa.js';
 
 const ALU = '#dfe4f1', ALUS = '#6f74a8', CU = '#e88a4c', CUL = '#ffb27a', LILA = '#7a5fa8', LILAC = '#a488cf', AGUA = '#45d6c4', SOL = '#ffd154', ROJO = '#ff5f6d', CREMA = '#fff1d6';
@@ -218,3 +219,16 @@ export const TESOROS = {
   tornillo: () => g(vol(poly([[-22, -34], [0, -42], [22, -34], [22, -16], [0, -8], [-22, -16]]), CU, { s: 6, r: 4 }) + vol(limb([[0, -12], [0, 24], [0, 38]], [18, 16, 6]), '#dfe4f1', { s: 5, r: 3, shc: ALUS }) + [-2, 8, 18, 28].map(y => stroke(`M-10 ${y}L10 ${y + 5}`, '#8f9abd', 3)).join(''), 'rotate(24)'),
   caracola: () => vol(blob([[-34, 16, .3], [-26, -12], [0, -32], [26, -20], [36, 6], [20, 26], [-10, 28]]), '#ff9ab0', { s: 9, r: 5 }) + stroke(line([[-22, 14], [-14, -8], [6, -18], [20, -4], [10, 12], [-4, 8], [2, -2]]), '#fff0f4', 5) + flat(starPath(24, -26, 9, 4), SOL),
 };
+
+/* ---------- globos de ayuda: qué hace falta en cada falla ---------- */
+const globo = (inner, c = '#fff8ec') => vol(blob([[-36, -78, .7], [36, -78, .7], [42, -44, .8], [34, -14, .6], [12, -10, .2], [0, 4, .1], [-12, -10, .2], [-34, -14, .6], [-42, -44, .8]]), c, { s: 5, r: 3, shc: '#cbb7d8' }) + inner;
+export const GLOBOS = {
+  b_llave: () => globo(g(DIBUJO.acero('#fff').replaceAll('#fffaf0', '#2b1836'), 'translate(0 -44) scale(.52)')),
+  b_parche: () => globo(pon(parche(.7), 0, -45, 1, -24)), b_extintor: () => globo(pon(extintor(.78), -5, -15)), b_saco: () => globo(pon(saco(.72), 0, -17)),
+  b_cable: () => globo(g(DIBUJO.hilo('#fff').replaceAll('#fffaf0', '#2b1836'), 'translate(0 -44) scale(.6)')),
+  b_mano: () => globo(g(DIBUJO.corazon('#fff8ec').replaceAll('#fffaf0', '#ff5f6d'), 'translate(0 -44) scale(.6)')),
+  b_fuera: () => globo(g(DIBUJO.pelusas('#fff8ec').replaceAll('#fffaf0', '#d85fae'), 'translate(0 -44) scale(.56)')),
+  b_escudo: () => globo(g(DIBUJO.muro('#fff8ec').replaceAll('#fffaf0', '#1fa3a8'), 'translate(0 -44) scale(.56)')),
+};
+/** Herramienta en mano. */
+export const llave = () => vol(blob([[-7, 8], [-8, -40], [-8, -78], [-22, -92], [-25, -114], [-14, -132, .3], [-10, -112, .5], [0, -104], [10, -112, .5], [14, -132, .3], [25, -114], [22, -92], [8, -78], [8, -40], [7, 8]]), '#c9d2e4', { s: 5, r: 3, shc: '#5b5c8c', inner: stroke('M0 -66L0 -14', '#8f9abd', 5, .8) });

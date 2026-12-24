@@ -1,0 +1,23 @@
+{
+  "id": "/jugar/",
+  "name": "Cooperium",
+  "short_name": "Cooperium",
+  "description": "El juego que se gana entre todos, de 2 a 8 personas o en solitario.",
+  "lang": "es",
+  "start_url": "/jugar/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#24123f",
+  "theme_color": "#24123f",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/iconos/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/iconos/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/iconos/mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Jugar en solitario", "url": "/jugar/?solo=1" },
+    { "name": "Mis amigos", "url": "/jugar/#amigos" }
+  ]
+}

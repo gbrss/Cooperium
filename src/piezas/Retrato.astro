@@ -1,0 +1,9 @@
+---
+// Personaje grande que pestañea. Con la clase «alegre» en él o en su contenedor, se ríe.
+import R from "../datos/retratos.json";
+import { PERSONAJES } from "../../shared/personajes.js";
+const { c, clase = "", lento = true, decora = false } = Astro.props, r = R[c], P = PERSONAJES[c];
+const caja = ([x, y, w, h]) => `left:${((x / r.w) * 100).toFixed(2)}%;top:${((y / r.h) * 100).toFixed(2)}%;width:${((w / r.w) * 100).toFixed(2)}%;height:${((h / r.h) * 100).toFixed(2)}%`;
+const carga = lento ? "lazy" : "eager";
+---
+<span class:list={["retrato", clase]} style={`aspect-ratio:${r.w}/${r.h}`}><img src={`/img/p/${c}.webp`} alt={decora ? "" : P ? `${P.n}, ${P.animal.toLowerCase()}` : "Lata, el robot"} width={r.w} height={r.h} draggable="false" loading={carga} decoding="async" />{r.ojos && <img class="ojos" src={`/img/p/${c}-ojos.webp`} alt="" draggable="false" loading={carga} style={`${caja(r.ojos)};animation-delay:-${(c.charCodeAt(1) * 731) % 5000}ms`} />}{r.feliz && <img class="feliz" src={`/img/p/${c}-feliz.webp`} alt="" draggable="false" loading={carga} style={caja(r.feliz)} />}</span>

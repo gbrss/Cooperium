@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import "../estilos/admin.css";
+---
+<Base title="Administración · Cooperium" noindex clase="adm" color="#1c0e33">
+  <header class="cabeza"><a href="/" aria-label="Volver a la portada"><img src="/img/logo.webp" alt="Cooperium" width="1383" height="266" /></a><button class="btn uva chico" id="salir" hidden>Cerrar sesión</button></header>
+
+  <form id="entrar" class="caja">
+    <img src="/img/p/lata.webp" alt="" width="184" height="167" />
+    <h1>Administración</h1>
+    <label><span>Clave</span><input class="campo" type="password" name="clave" autocomplete="current-password" required /></label>
+    <button class="btn ancho">Entrar</button>
+    <p class="aviso-f" role="alert"></p>
+  </form>
+
+  <main id="panel" hidden>
+    <nav aria-label="Secciones del panel"><button data-v="resumen" aria-current="page">Resumen</button><button data-v="personas">Personas</button><button data-v="partidas">Partidas</button><button data-v="marcas">Marcas</button><button data-v="mensajes">Mensajes<i hidden></i></button></nav>
+    <section id="vista" aria-live="polite"></section>
+  </main>
+  <script src="../scripts/admin.js"></script>
+</Base>

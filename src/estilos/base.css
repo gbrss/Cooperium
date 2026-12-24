@@ -1,0 +1,40 @@
+@import "@fontsource/bagel-fat-one/latin-400.css";
+@import "@fontsource/bagel-fat-one/latin-ext-400.css";
+@import "@fontsource-variable/gabarito";
+:root {
+  --tinta: #2b1836; --crema: #fff8ec; --sol: #ffd154; --sol2: #b9791f; --agua: #45d6c4; --agua2: #178f86; --rojo: #ff5f6d; --rojo2: #a82745; --lila: #a488cf; --noche: #120a30; --uva: #3a2159; --uva2: #4d2f74; --humo: #cbb9e6;
+  --titulo: "Bagel Fat One", "Arial Black", sans-serif; --texto: "Gabarito Variable", "Trebuchet MS", sans-serif;
+  color-scheme: dark; -webkit-tap-highlight-color: transparent;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--noche); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; background: var(--noche); color: var(--crema); font: 500 1.0625rem/1.45 var(--texto); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--titulo); font-weight: 400; line-height: 1.04; text-wrap: balance; letter-spacing: .002em; }
+p { margin: 0; text-wrap: pretty; }
+img, svg, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 4px solid #fff; outline-offset: 3px; border-radius: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Botones de juguete: se hunden al apretarlos */
+.btn { --c: var(--sol); --k: var(--sol2); --t: var(--tinta); display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 56px; padding: 12px 26px 14px; border-radius: 20px; background: var(--c); color: var(--t); font: 400 1.35rem/1.05 var(--titulo); text-align: center; text-decoration: none; box-shadow: inset 0 3px 0 rgb(255 255 255 / .45), 0 6px 0 var(--k); transition: transform .08s, box-shadow .08s, filter .2s; user-select: none; }
+.btn:hover { filter: brightness(1.05); }
+.btn:active, .btn[data-on] { transform: translateY(4px); box-shadow: inset 0 2px 0 rgb(255 255 255 / .35), 0 2px 0 var(--k); }
+.btn[disabled] { filter: saturate(.25) brightness(.8); cursor: default; transform: none; }
+.btn.agua { --c: var(--agua); --k: var(--agua2); } .btn.rojo { --c: var(--rojo); --k: var(--rojo2); --t: #fff8ec; } .btn.crema { --c: var(--crema); --k: #bfa9c9; }
+.btn.uva { --c: #6a4a9c; --k: #3c2566; --t: var(--crema); } .btn.verde { --c: #57d27f; --k: #22824a; }
+.btn.chico { min-height: 44px; padding: 8px 16px 10px; font-size: 1.05rem; border-radius: 15px; box-shadow: inset 0 2px 0 rgb(255 255 255 / .4), 0 4px 0 var(--k); }
+.btn.ancho { width: 100%; }
+.btn svg { width: 1.2em; height: 1.2em; flex: none; }
+.redondo { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--tinta); color: var(--crema); flex: none; }
+.redondo svg { width: 24px; height: 24px; }
+.enlace { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.campo { width: 100%; min-height: 56px; padding: 10px 18px; border: 3px solid #7d5fb0; border-radius: 18px; background: #24133d; color: var(--crema); font: 700 1.2rem/1.2 var(--texto); }
+.campo::placeholder { color: #a592c4; font-weight: 500; } .campo:focus { outline: none; border-color: var(--sol); }
+/* Personajes que pestañean; con «alegre» se ríen */
+.retrato { position: relative; display: block; } .retrato > img { position: absolute; user-select: none; -webkit-user-drag: none; } .retrato > img:first-child { position: static; width: 100%; height: auto; }
+.ojos { opacity: 0; animation: pestanea 5.3s infinite; } .feliz { opacity: 0; transition: opacity .12s; } .alegre .feliz { opacity: 1; } @keyframes pestanea { 0%, 95.5%, 98.5%, 100% { opacity: 0; } 96%, 98% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
