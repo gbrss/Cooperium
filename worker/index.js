@@ -47,5 +47,8 @@ async function page(request, env, url) {
   const absolute = (p) => new URL(p, url.origin).href, set = (v) => ({ element: (e) => e.setAttribute("content", v) }), image = { element: (e) => e.setAttribute("content", absolute(og?.image || e.getAttribute("content"))) };
   let rw = new HTMLRewriter().on('meta[property="og:url"]', set(url.origin + url.pathname)).on('meta[property="og:image"]', image).on('meta[name="twitter:image"]', image).on('link[rel="canonical"]', { element: (e) => e.setAttribute("href", absolute(e.getAttribute("href"))) });
   if (og) rw = rw.on('meta[property="og:title"]', set(og.title)).on('meta[property="og:description"]', set(og.description)).on('meta[name="twitter:title"]', set(og.title)).on('meta[name="twitter:description"]', set(og.description));
-  const out = rw.transform(response), headers = new Headers(out.headers); if (og) headers.set("cache-control", "no-cache"); return new Response(out.body, { status: response.status, headers });
+  const out = rw.transform(response), headers = new Headers(out.headers); if (og) headers.set("cache-control", "no-cache");
+  // Salas e invitaciones fuera de los buscadores, pero sin prohibirlas en robots.txt: algunas apps lo respetan y quedarían sin vista previa
+  if (room || friend) headers.set("x-robots-tag", "noindex");
+  return new Response(out.body, { status: response.status, headers });
 }

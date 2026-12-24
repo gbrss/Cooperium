@@ -1,5 +1,3 @@
 User-agent: *
 Disallow: /admin
-Disallow: /sala/
-Disallow: /amigo/
 Disallow: /api/
