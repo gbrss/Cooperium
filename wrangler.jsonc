@@ -11,7 +11,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/jugar", "/jugar/", "/sala/*", "/amigo/*", "/api/*", "/ws/*"]
+    "run_worker_first": ["/", "/jugar", "/jugar/", "/privacidad", "/privacidad/", "/terminos", "/terminos/", "/sala/*", "/amigo/*", "/api/*", "/ws/*"]
   },
   // Una sala = un Durable Object
   "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },

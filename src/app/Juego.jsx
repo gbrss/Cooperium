@@ -52,7 +52,7 @@ export function Juego({ canal, inicio, anfitrion, alFin, alSalir }) {
     </div>
     {cartel && <div class={`cartel ${cartel.q}`} key={cartel.id} role="status"><b>{cartel.a}</b><span>{cartel.b}</span></div>}
     {cuenta && <div class="cuenta" key={cuenta} aria-hidden="true">{cuenta}</div>}
-    {tip && !menu && <p class="tip" key={tip} role="status">{tip}</p>}
+    {tip && !menu && !cartel && !cuenta && <p class="tip" key={tip} role="status">{tip}</p>}
     {!red && <p class="cortada">Volviendo a conectar...</p>}
     <div class="zona" ref={zona}><div class="palanca" ref={base}><i ref={perilla} /></div></div>
     <div class="mandos">

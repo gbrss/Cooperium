@@ -29,7 +29,7 @@ export async function api(request, env) {
   if (path === "/invitado" && method === "POST") {
     if (me) return json({ yo: await profile(env, me) });
     const d = await body(request), nick = cleanNick(d.nick); if (!nick) return fail("Ese apodo no sirve. Prueba con otro.");
-    if (await tooMany(db, ipOf(request), "alta", 40, 3600000)) return fail("Muchas cuentas nuevas desde esta red. Intenta en un rato.", 429);
+    if (await tooMany(db, ipOf(request), "alta", 120, 3600000)) return fail("Muchas cuentas nuevas desde esta red. Intenta en un rato.", 429);
     const u = await createUser(env, { nick, char: PERSONAJES[d.char] ? d.char : "miga" });
     return json({ yo: await profile(env, u) }, 200, { "set-cookie": await openSession(env, request, u.id) });
   }

@@ -12,7 +12,7 @@ export const LOGROS = {
   pelusas: { n: 'Cazapelusas', t: 'Espanta 40 polizones.', c: '#d85fae', m: ['pelusas', 40] },
   corazon: { n: 'Buen corazón', t: 'Levanta a 15 compañeros caídos.', c: '#ff5f6d', m: ['levantar', 15] },
   impecable: { n: 'Sin un rasguño', t: 'Llega con el casco sobre 95 %.', c: '#4b8df0' },
-  onda: { n: 'En la misma onda', t: 'Hagan un combo de 10.', c: '#8467cf' },
+  onda: { n: 'En la misma onda', t: 'Túrnense para arreglar y hagan un combo de 10.', c: '#8467cf' },
   ocho: { n: 'Tripulación completa', t: 'Termina una misión de a 8.', c: '#67bf47' },
   lata: { n: 'Lata y yo', t: 'Completa las 5 misiones en solitario.', c: '#6d70a0' },
   fragmento: { n: 'Primer fragmento', t: 'Recupera el fragmento de la Nave.', c: '#ff9a4d' },
@@ -29,8 +29,8 @@ export const BROCHES = {
   luz: { n: 'Luz', c: ['#fff0bd', '#fffdf0'], t: 'El de siempre.' }, brasa: { n: 'Brasa', c: ['#ff9a4d', '#ffe3c4'], logro: 'fragmento' }, marea: { n: 'Marea', c: ['#3fd3d0', '#d8fffb'], logro: 'red' },
   chicle: { n: 'Chicle', c: ['#ff7fc0', '#ffe3f3'], logro: 'pelusas' }, arcoiris: { n: 'Arcoíris', c: ['arcoiris', '#ffffff'], logro: 'quince' },
 };
-export const abreCasco = (id, estrellas) => (CASCOS[id]?.pide ?? 99) <= estrellas;
-export const abreBroche = (id, logros) => !!BROCHES[id] && (!BROCHES[id].logro || logros.includes(BROCHES[id].logro));
+export const abreCasco = (id, estrellas) => Object.hasOwn(CASCOS, id) && CASCOS[id].pide <= estrellas;
+export const abreBroche = (id, logros) => Object.hasOwn(BROCHES, id) && (!BROCHES[id].logro || logros.includes(BROCHES[id].logro));
 
 /** Logros que se ganan al terminar una partida. r = resultado de la nave, yo = fila del jugador, st = totales ya sumados. */
 export function logrosDe({ r, yo, st, modo, avance = {}, tesoros = [] }) {

@@ -1,5 +1,5 @@
 // Quién eres: sesión, invitados y todo lo que el sitio muestra de ti.
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { database, sha256 } from "./db.js";
 import { users, sessions, progress, unlocks, friends, matchPlayers, invites } from "./schema.js";
 import { cookies, cookie, randomCode } from "./util.js";
@@ -69,7 +69,9 @@ export async function mergeInto(env, guest, account) {
   // amistades del invitado: pasan a la cuenta, sin repetir ni quedar de amigo de uno mismo
   const fs = await db.select().from(friends).where(or(eq(friends.a, guest.id), eq(friends.b, guest.id)));
   for (const f of fs) { const other = f.a === guest.id ? f.b : f.a; if (other !== account.id) { const ya = await db.select().from(friends).where(or(and(eq(friends.a, account.id), eq(friends.b, other)), and(eq(friends.a, other), eq(friends.b, account.id)))).get(); if (!ya) ops.push(db.insert(friends).values({ a: f.a === guest.id ? account.id : f.a, b: f.b === guest.id ? account.id : f.b, ok: f.ok, at: f.at }).onConflictDoNothing()); else if (f.ok && !ya.ok) ops.push(db.update(friends).set({ ok: 1 }).where(and(eq(friends.a, ya.a), eq(friends.b, ya.b)))); } }
-  ops.push(db.run(sql`UPDATE OR IGNORE match_players SET user = ${account.id} WHERE user = ${guest.id}`));
+  // partidas del invitado: pasan a la cuenta, salvo las que ya jugó con ella
+  ops.push(db.delete(matchPlayers).where(and(eq(matchPlayers.user, guest.id), inArray(matchPlayers.match, db.select({ m: matchPlayers.match }).from(matchPlayers).where(eq(matchPlayers.user, account.id))))));
+  ops.push(db.update(matchPlayers).set({ user: account.id }).where(eq(matchPlayers.user, guest.id)));
   await db.batch(ops);
   await erase(env, guest.id);
 }

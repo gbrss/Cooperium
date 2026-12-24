@@ -34,7 +34,7 @@ export default function App() {
 
   let pantalla;
   if (!E.cargado && !yo) pantalla = <main class="espera"><img src="/img/cafetera.webp" alt="" width="130" /><p>Cooperium</p></main>;
-  else if (!yo) pantalla = <Bienvenida titulo={r.sala && info?.existe !== false ? <>Sala <b>{r.sala}</b></> : '¿Quién eres hoy?'} sub={info?.anfitrion ? `${info.anfitrion.nick} te espera` : null} google={E.google} alGoogle={google} alListo={(n, c) => crear(n, c)} />;
+  else if (!yo) pantalla = <Bienvenida titulo={r.sala && info?.existe !== false ? <>Sala <b>{r.sala}</b></> : '¿Quién eres hoy?'} sub={info?.anfitrion ? `${info.anfitrion.nick} te espera` : info?.existe === false ? 'Esa sala ya se cerró' : null} google={E.google} alGoogle={google} alListo={(n, c) => crear(n, c)} />;
   else if (r.sala != null) pantalla = info?.existe === false ? <NoHay codigo={r.sala} casa={casa} /> : <Sala key={r.sala} codigo={r.sala} alSalir={casa} />;
   else if (v?.q === 'solo') pantalla = <Solo nivel={v.nivel} alSalir={() => pv(null)} />;
   else pantalla = <div class="casa"><nav aria-label="Secciones">{PESTANAS.map(([k, i, t]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => { toca('boton'); pt(k); history.replaceState(null, '', '#' + k); scrollTo(0, 0); }}><Icono n={i} /><span>{t}</span>{k === 'amigos' && E.pedidos > 0 && <i class="punto">{E.pedidos}</i>}</button>)}</nav>

@@ -90,7 +90,6 @@ export class Sala extends DurableObject {
     switch (m?.t) {
       case "char": if (!lobby || !PERSONAJES[m.char] || this.online().some((o) => o.uid !== uid && s.gente[o.uid].char === m.char)) return this.roster(); me.char = m.char; me.listo = 0; break;
       case "listo": if (!lobby) return; me.listo = m.si ? 1 : 0; break;
-      case "traje": me.casco = String(m.casco || me.casco).slice(0, 12); me.broche = String(m.broche || me.broche).slice(0, 12); break;
       case "nivel": if (!host || !lobby || !NIVELES[m.nivel]) return; s.nivel = m.nivel; break;
       case "ajuste": if (!host || !lobby) return; if (m.suave !== undefined) s.suave = m.suave ? 1 : 0; if (m.lata !== undefined) s.lata = m.lata ? 1 : 0; break;
       case "empezar": if (!host || !lobby || this.online().some((o) => o.uid !== uid && !s.gente[o.uid].listo)) return; return this.scene(m.directo);

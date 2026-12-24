@@ -72,6 +72,7 @@ const S = {
   combo: ({ n = 2 }) => { const i = Math.min(RE.length - 1, n - 1); tecla(RE[i], .09, .2); tecla(RE[Math.min(RE.length - 1, i + 2)], .16, .22, .5); if (n > 4) campana(RE[Math.min(RE.length - 1, i + 1)] + 12, .2, .07, .6); }, comboFin: () => tono(300, { a: 190, d: .14, v: .06 }),
   hilo: () => { for (let i = 0; i < 6; i++) campana(RE[i + 3] + 12, i * .05, .065, .8); }, une: () => S.hilo(), unidos: () => S.hilo(),
   brillo: () => { campana(98, 0, .09, .4); campana(103, .06, .075, .4); }, tesoro: () => { for (const [i, n] of [74, 78, 81, 86, 90, 93].entries()) { tecla(n, i * .075, .19, .5); campana(n + 12, i * .075 + .02, .05, .7); } },
+  hallazgo: () => { tecla(81, 0, .18); tecla(88, .07, .2, .5); campana(93, .1, .07, .6); },
   reserva: () => { for (let i = 0; i < 9; i++) tono(210 + Math.random() * 260, { a: 520 + Math.random() * 300, d: .07, v: .1, t: i * .05 }); for (const n of [62, 69, 74, 78]) bronce(n, .3, .9, .06); },
   enlace: () => { for (const [i, n] of [50, 57, 62, 66, 69, 74].entries()) bronce(n, i * .08, 1.9, .085); for (let i = 0; i < 6; i++) campana(86 + MAYOR[i], .3 + i * .1, .05, .9); },
   grado: () => { bronce(62, 0, .18, .15); bronce(69, .14, .18, .15); bronce(74, .28, .5, .16); }, fragmento: () => { for (let i = 0; i < 9; i++) campana(74 + MAYOR[i], i * .07, .09, 1.1); },

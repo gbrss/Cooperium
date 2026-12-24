@@ -19,8 +19,9 @@ export function paso(p, jx, jy, ms, { factor = 1, inclina = 0 } = {}) {
   if (p.esc >= 0) {
     const e = ESCALERAS[p.esc], ya = CUBIERTAS[e.a].y, yb = CUBIERTAS[e.b].y;
     p.x += (e.x - p.x) * Math.min(1, s * 16);
-    let vy = jy < -.3 ? -SUBE : jy > .3 ? BAJA : 0;
-    if (!vy && Math.abs(jx) > .5) vy = p.y - ya < 34 ? -SUBE : yb - p.y < 60 ? BAJA : 0;
+    let vy = jy < -.3 ? -SUBE : jy > .3 ? BAJA : 0; if (vy) p.va = Math.sign(vy);
+    // con la palanca hacia un lado termina de llegar al piso más cercano o al que iba, y sigue caminando
+    if (!vy && Math.abs(jx) > .5) vy = p.y - ya < 34 ? -SUBE : yb - p.y < 60 ? BAJA : p.va < 0 ? -SUBE : BAJA;
     p.y += vy * factor * s; p.mov = vy ? 2 : 3; p.vx = 0; p.imp = 0;
     if (p.y <= ya) { p.y = ya; p.d = e.a; p.esc = -1; } else if (p.y >= yb) { p.y = yb; p.d = e.b; p.esc = -1; }
     return p;
@@ -30,7 +31,7 @@ export function paso(p, jx, jy, ms, { factor = 1, inclina = 0 } = {}) {
     const i = escaleraCerca(p.d, p.x, jy < 0);
     if (i >= 0) {
       const q = ESCALERAS[i].x - p.x;
-      if (Math.abs(q) < 15) { p.esc = i; p.vx = 0; p.y += jy < 0 ? -1 : 1; p.mov = 2; return p; }
+      if (Math.abs(q) < 15) { p.esc = i; p.va = jy < 0 ? -1 : 1; p.vx = 0; p.y += jy < 0 ? -1 : 1; p.mov = 2; return p; }
       jx = Math.sign(q) * Math.min(1, Math.max(.45, Math.abs(q) / 60));
     }
   }

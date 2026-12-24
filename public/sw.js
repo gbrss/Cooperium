@@ -15,6 +15,7 @@ async function prepara() {
     await Promise.all(sigue.map((p) => visita(p).catch(() => {})));
   };
   await visita(PAGINA); for (let i = 0; i < DIBUJOS.length; i += 6) await Promise.all(DIBUJOS.slice(i, i + 6).map((p) => visita(p).catch(() => {})));
+  if (!navigator.connection?.saveData) for (const n of ["menu", "nave", "apuro"]) await visita(`/audio/${n}.mp3`).catch(() => {}); // la música, al final y sin apuro
 }
 addEventListener("install", (e) => { skipWaiting(); e.waitUntil(prepara().catch(() => {})); });
 addEventListener("activate", (e) => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith("cooperium-") && k !== CACHE) await caches.delete(k); await clients.claim(); })()));

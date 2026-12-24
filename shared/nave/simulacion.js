@@ -23,7 +23,7 @@ export class Nave {
     this.jug = new Map(); this.fallas = []; this.cosas = []; this.rocas = []; this.pelusas = []; this.luces = []; this.enlaceP = 0;
     this.escudo = { f: 0, meta: 0, on: 0, op: 0 }; this.tesoro = null; this.hallado = null; this.eventos = [];
     this.espera = 5200; this.prox = null; this.lluvia = null; this.primera = this.N.abre || null;
-    this.tesoroEn = .28 + this.azar() * .34; this.hechas = new Set(); this.grado = 0; this.olaLibre = 26000;
+    this.tesoroEn = .28 + this.azar() * .34; this.hechas = new Set(); this.grado = 0; this.olaLibre = 26000; this.halla = null; this.hallaEn = 12000;
     gente.forEach((p, i) => this.entrar(p, i));
     const n = gente.length >= 6 ? 3 : gente.length >= 3 ? 2 : 1;
     for (let i = 0; i < n; i++) this.cosas.push({ id: this.sig++, tipo: 'extintor', d: PUESTOS.extintor.d, x: PUESTOS.extintor.x, puesto: 1, q: 0 });
@@ -130,7 +130,12 @@ export class Nave {
   /** Órdenes para Lata: { q: 'falla'|'caldera'|'escudo'|'ven', id } */
   orden(o) { for (const p of this.jug.values()) if (p.bot) { p.bot.orden = o; p.bot.meta = null; p.bot.t = 0; if (p.puesto && o.q !== 'escudo') { p.puesto = null; this.escudo.op = 0; } this.suelta(p); this.ev('orden', { id: p.id, q: o.q }); } }
 
-  suma(p) { this.combo.n++; this.combo.max = Math.max(this.combo.max, this.combo.n); this.combo.t = this.hay('pomelo') ? 13000 : 9000; if (this.combo.n > 1) this.ev('combo', { n: this.combo.n }); }
+  /** El combo crece cuando se turnan: cada arreglo tiene que venir de alguien distinto al anterior. Mientras más alto, menos espera. */
+  suma(p) {
+    const C = this.combo, dura = Math.max(4600 * Math.min(1, 3 / this.activos.length), 9400 - 520 * C.n) * (this.hay('pomelo') ? 1.4 : 1);
+    if (C.n && C.de === p.id && this.activos.length > 1) { C.t = Math.max(C.t, dura * .6); return; }
+    C.de = p.id; C.n++; C.max = Math.max(C.max, C.n); C.t = dura; if (C.n > 1) this.ev('combo', { n: C.n });
+  }
   arregla(f, p) {
     this.fallas = this.fallas.filter(x => x !== f); this.casco = Math.min(100, this.casco + (f.tipo === 'fuego' ? .5 : 1.3));
     const k = { fuga: 'reparar', grieta: 'parches', fuego: 'fuegos', cable: 'cables' }[f.tipo];
@@ -210,7 +215,7 @@ export class Nave {
     const f = this.presion < 45 ? .22 + .78 * this.presion / 45 : 1 + .12 * (this.presion - 45) / 55;
     this.vel = f * (1 + .035 * Math.min(6, this.combo.n)); this.av += this.vel * s;
     if (this.combo.n && (this.combo.t -= ms) <= 0) { if (this.combo.n > 2) this.ev('comboFin', { n: this.combo.n }); this.combo.n = 0; }
-    this.guion(ms, act); this.lluevePiedras(ms, act); this.mueveePelusas(ms, act); this.brilla(ms, act);
+    this.guion(ms, act); this.lluevePiedras(ms, act); this.mueveePelusas(ms, act); this.brilla(ms, act); this.ojea(ms, act);
     // objetos que resbalan y el extintor que vuelve solo a su gabinete
     for (const c of this.cosas) if (!c.puesto) { if (this.inclina) c.x = lim(c.x + this.inclina * 130 * s, CUBIERTAS[c.d].x0, CUBIERTAS[c.d].x1); c.q += ms; if (c.tipo === 'extintor' && c.q > 20000) { c.d = PUESTOS.extintor.d; c.x = PUESTOS.extintor.x; c.puesto = 1; this.ev('vuelve', {}); } else if (c.tipo !== 'extintor' && c.q > 30000) c.fuera = 1; }
     this.cosas = this.cosas.filter(c => !c.fuera);
@@ -314,6 +319,14 @@ export class Nave {
     const p = act.find(p => !p.bot && p.d === this.tesoro.d && p.esc < 0 && !p.caido && Math.abs(p.x - this.tesoro.x) < 48);
     if (p) { this.hallado = this.tesoro.n; this.ev('tesoro', { id: p.id, n: this.tesoro.n, d: this.tesoro.d, x: this.tesoro.x }); this.tesoro = null; }
   }
+  /** Buen ojo: repuestos que solo ve Ola. Cada uno que recoge repara un poco el casco. */
+  ojea(ms, act) {
+    if (!this.hay('ola')) { this.halla = null; return; }
+    if (!this.halla) { if ((this.hallaEn -= ms) <= 0) { const d = Math.floor(this.azar() * 4), c = CUBIERTAS[d]; this.halla = { d, x: Math.round(c.x0 + 40 + this.azar() * (c.x1 - c.x0 - 80)), t: 17000 }; } return; }
+    const h = this.halla; if ((h.t -= ms) <= 0) { this.halla = null; this.hallaEn = 9000; return; }
+    const p = act.find(p => p.char === 'ola' && p.d === h.d && p.esc < 0 && !p.caido && Math.abs(p.x - h.x) < 48);
+    if (p) { this.casco = Math.min(100, this.casco + 8); this.halla = null; this.hallaEn = 16000; this.ev('hallazgo', { id: p.id, d: h.d, x: h.x }); }
+  }
   /* ---------- final: todos enlazados ---------- */
   abreEnlace(act) {
     this.fase = 'enlace'; this.fallas = []; this.rocas = []; this.pelusas = []; this.lluvia = null; this.entran = null; this.inclina = 0; this.sacude = 0; this.prox = null; this.escudo.op = 0; this.escudo.on = 0;
@@ -343,7 +356,7 @@ export class Nave {
       o: this.cosas.map(c => [c.id, COSAS.indexOf(c.tipo), c.d, r(c.x), c.puesto]),
       r: this.rocas.map(q => [q.id, q.f, r(q.r * 1000), r(q.v * 1000), q.forma, q.e]),
       q: this.pelusas.map(q => [q.id, q.d, r(q.x), q.dir, q.e]),
-      s: [r(this.escudo.f), r(this.escudo.on * 100), this.escudo.op], b: this.tesoro ? [this.tesoro.n, this.tesoro.d, this.tesoro.x, r(this.tesoro.t / 100)] : 0,
+      s: [r(this.escudo.f), r(this.escudo.on * 100), this.escudo.op], b: this.tesoro ? [this.tesoro.n, this.tesoro.d, this.tesoro.x, r(this.tesoro.t / 100)] : 0, w: this.halla ? [this.halla.d, this.halla.x, r(this.halla.t / 100)] : 0,
       n: this.prox && this.espera < 5000 ? [TIPOS.indexOf(this.prox.tipo), this.prox.d, this.prox.x, r(this.espera / 100), this.prox.b === undefined ? -1 : this.prox.b] : 0,
       z: this.luces.map(l => [l.id, l.d, l.x, l.q]), e: r(this.enlaceP * 100), g: this.grado, h: this.hallado || 0,
     };

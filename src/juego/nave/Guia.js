@@ -8,7 +8,8 @@ export class Guia {
   sabe(k, n = 2) { return (this.s[k] || 0) >= n; }
   aprende(k) { this.s[k] = (this.s[k] || 0) + 1; guarda(this.s); }
   evento(v, yo) {
-    if (!yo) return; if (v.e === 'cafe') this.aprende('saco'); if (v.e === 'listo') this.aprende(v.tipo); if (v.e === 'rebote') this.aprende('rebote'); if (v.e === 'atrapa') this.aprende('pelusa'); if (v.e === 'puesto') this.aprende('escudo'); if (v.e === 'orden') this.aprende('lata'); if (v.e === 'embiste' || v.e === 'bolsillo') this.aprende('habilidad');
+    if (v.e === 'combo' && v.n === 3 && !this.sabe('combo', 1)) { this.aprende('combo'); this.aparte = { t: '¡Combo! Crece si se turnan para arreglar', h: performance.now() + 4200 }; }
+    if (!yo) return; if (v.e === 'cafe') this.aprende('saco'); if (v.e === 'listo') this.aprende(v.tipo); if (v.e === 'rebote') this.aprende('rebote'); if (v.e === 'atrapa') this.aprende('pelusa'); if (v.e === 'puesto') this.aprende('escudo'); if (v.e === 'orden') this.aprende('lata'); if (v.e === 'hallazgo') this.aprende('ojo'); if (v.e === 'embiste' || v.e === 'bolsillo') this.aprende('habilidad');
   }
   di(t, f = null) { this.nuevo = t; this.nf = f; }
   /** Elige una sola cosa que decir, la más útil para este momento. */
@@ -19,7 +20,7 @@ export class Guia {
     if (p.caido) this.di(solo && !lata ? 'Ya te levantas...' : 'Pide ayuda: alguien puede levantarte');
     else if (V.fase === 'enlace') { const l = cerca(V.luces.filter(l => !l.q || l.q === p.id), p); this.di(V.luces.every(l => l.q) ? '¡No suelten!' : 'Párate en una luz y mantén apretado', l && { x: l.x, d: l.d }); }
     else if (p.puesto) this.di(this.sabe('rebote', 3) ? null : T ? 'Gira la palanca hacia las piedras' : 'Con las flechas, apunta hacia las piedras');
-    else if (!this.s.camina) this.di(T ? 'Desliza el pulgar izquierdo para moverte' : 'Muévete con las flechas o WASD');
+    else if (!this.s.camina) this.di(T ? 'Muévete con el pulgar izquierdo' : 'Muévete con las flechas o WASD');
     else if (p.carga === 'saco' && !this.sabe('saco')) this.di(p.d < 3 ? 'Baja con el café hasta la caldera' : to + ' para echar el café', { x: 700, d: 3, y: 1180 });
     else if (V.presion < 70 && !this.sabe('saco') && !V.fallas.length) this.di(p.d === 2 ? to + ' junto a los sacos' : 'Sube por un saco de café: falta presión', { x: PUESTOS.sacos.x, d: 2, y: 1030 });
     else {
@@ -31,8 +32,10 @@ export class Guia {
       else if (V.rocas.some(r => !r[5]) && !V.escudo.op && !this.sabe('escudo', 1)) this.di('Sube al escudo y ' + to.toLowerCase(), { x: 700, d: 0, y: 340 });
       else if (V.pelusas.some(q => q.e !== 3) && !this.sabe('pelusa')) { const q = cerca(V.pelusas.filter(q => q.e !== 3), p); this.di(meta?.hacer === 'atrapar' ? to + ': ¡fuera!' : 'Un polizón: acércate y échalo', { x: q.x, d: q.d, y: CUBIERTAS[q.d].y - 130 }); }
       else if (lata && solo && V.fallas.length > 1 && !this.sabe('lata', 1)) this.di(T ? 'Toca una falla para mandar a Lata' : 'Haz clic en una falla para mandar a Lata');
+      else if (p.char === 'ola' && V.halla && !this.sabe('ojo', 2)) this.di('Solo tú ves ese repuesto: recógelo', { x: V.halla.x, d: V.halla.d, y: CUBIERTAS[V.halla.d].y - 120 });
       else if (['miga', 'boldo'].includes(p.char) && !this.sabe('habilidad', 1) && V.t > 25000 && V.fallas.length < 2) this.di(p.char === 'miga' ? 'El botón chico es tu embestida' : p.carga ? 'El botón chico guarda esto en la boca' : null);
     }
+    if (!this.nuevo && this.aparte && a < this.aparte.h) this.di(this.aparte.t);
     this.flecha = this.nf; if (this.nuevo !== this.tip && a > this.mudo) { this.tip = this.nuevo; this.mudo = a + 350; this.P.avisa.tip(this.tip); }
   }
 }

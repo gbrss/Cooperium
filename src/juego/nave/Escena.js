@@ -49,7 +49,7 @@ export class Escena {
       activos: f.j.map(j => ({ id: j[0], x: j[1], y: j[2], d: j[3], esc: j[4], dir: j[5], mov: j[6], carga: j[7] ? COSAS[j[7] - 1] : null, hace: j[8] ? { q: HACER[j[8] - 1], id: j[9] } : null, vida: j[10], caido: j[11] * 100, puesto: j[12] ? 'escudo' : null, bolsa: j[13] ? COSAS[j[13] - 1] : null, inv: j[14], ayuda: j[15] / 100, on: true, char: this.tit.get(j[0])?.char })),
       fallas: f.l.map(l => ({ id: l[0], tipo: TIPOS[l[1]], d: l[2], x: l[3], p: l[4] / 100, ...(l[1] === 3 ? { a: l[5], b: l[6], qa: l[7], qb: l[8] } : { h: l[5], f: l[6] }), nace: antes.get(l[0])?.nace ?? ahora })),
       cosas: f.o.map(o => ({ id: o[0], tipo: COSAS[o[1]], d: o[2], x: o[3], puesto: o[4] })), rocas: f.r, pelusas: f.q.map(q => ({ id: q[0], d: q[1], x: q[2], dir: q[3], e: q[4] })),
-      escudo: { f: f.s[0], on: f.s[1] / 100, op: f.s[2] }, tesoro: f.b ? { n: f.b[0], d: f.b[1], x: f.b[2], t: f.b[3] * 100 } : null, prox: f.n ? { tipo: TIPOS[f.n[0]], d: f.n[1], x: f.n[2], en: f.n[3] * 100, b: f.n[4] } : null, luces: f.z.map(z => ({ id: z[0], d: z[1], x: z[2], q: z[3] })),
+      escudo: { f: f.s[0], on: f.s[1] / 100, op: f.s[2] }, tesoro: f.b ? { n: f.b[0], d: f.b[1], x: f.b[2], t: f.b[3] * 100 } : null, halla: f.w ? { d: f.w[0], x: f.w[1], t: f.w[2] * 100 } : null, prox: f.n ? { tipo: TIPOS[f.n[0]], d: f.n[1], x: f.n[2], en: f.n[3] * 100, b: f.n[4] } : null, luces: f.z.map(z => ({ id: z[0], d: z[1], x: z[2], q: z[3] })),
     };
     for (const q of this.vista.fallas) if (q.tipo === 'grieta') this.parches.delete(q.d + ':' + q.f);
   }
@@ -81,6 +81,7 @@ export class Escena {
       case 'polizon': P.humo(v.x, piso(v.d) - 20); P.anillo(v.x, piso(v.d) - 28, '#ff9fd0', 70); break;
       case 'embiste': { const t = T(v.id); if (t) t.dash = 380; break; }
       case 'brillo': P.brillos(v.x, piso(v.d) - 40, 12, '#fff3b0', 50); break;
+      case 'hallazgo': P.estallido(v.x, piso(v.d) - 50, '#45d6c4', 14, 1.1); P.texto(v.x, piso(v.d) - 120, '¡Repuesto!', '#8ffbe6', 34); { const t = T(v.id); if (t) t.feliz = 600; } break;
       case 'tesoro': P.estallido(v.x, piso(v.d) - 50, '#ffd154', 22, 1.3); P.brillos(v.x, piso(v.d) - 60, 14, '#fff8d8', 80); break;
       case 'une': for (const k of [v.a, v.b]) { const c = CAJAS[k]; P.anillo(c.x, piso(c.d) - c.h, '#fff0bd', 120); } break;
       case 'unidos': P.anillo(700, 860, '#fff0bd', 800, 900); break;
@@ -125,7 +126,7 @@ export class Escena {
     const nave = () => { mundo(); X.translate(700, 900 + baja); X.rotate(ladeo); X.translate(-700, -900); };
     nave(); this.toberas(X, V, t, desplome); X.imageSmoothingQuality = 'medium'; X.drawImage(this.nave, 0, 0, ANCHO, ALTO);
     this.interior(X, V, I, t, ms); this.gente(X, V, t, ms); this.hilos(X, V, t); this.P.mueve(ms); this.P.dibuja(X);
-    if (V.tesoro) this.tesoro(X, V.tesoro, t);
+    if (V.tesoro) this.tesoro(X, V.tesoro, t); if (V.halla && this.tit.get(this.yo)?.char === 'ola') this.repuesto(X, V.halla, t);
     const luzMala = V.fallas.some(f => f.tipo === 'cable') && !fin ? 1 : 0; this.sombra += (luzMala - this.sombra) * Math.min(1, ms / 260); if (this.sombra > .02) this.oscurece(X, V, I, t, nave);
     mundo(); this.escudo(X, V, I, t, op, angulo); nave(); if (!fin) this.avisos(X, V, t, meta, op, yo); this.nombres(X, V, t);
     X.setTransform(dpr, 0, 0, dpr, 0, 0); if (!fin && !op) this.orillas(X, V, t);
@@ -203,6 +204,8 @@ export class Escena {
       luz(X, 700, y, 260 + u * 200, '#ffb95e', .55 + u * .4); this.sprite('fragmento', 700, y, 1.5 + u * .5 + Math.sin(t * .005) * .05, Math.sin(t * .0016) * .25);
     }
   }
+  /** Lo que solo Ola alcanza a ver. */
+  repuesto(X, q, t) { const y = piso(q.d) - 44 + Math.sin(t * .005) * 6, a = q.t < 4000 ? .4 + .6 * Math.abs(Math.sin(t * .012)) : 1; luz(X, q.x, y, 72, '#8ffbe6', .7 * a); X.globalAlpha = a; this.sprite('llave', q.x, y, .64, .7 + Math.sin(t * .003) * .2); X.fillStyle = '#e9fffb'; for (let i = 0; i < 3; i++) { const b = t * .002 + i * 2.1; destello(X, q.x + Math.cos(b) * 40, y + Math.sin(b * 1.3) * 30, 9 + 4 * Math.sin(t * .01 + i)); } X.globalAlpha = 1; }
   tesoro(X, q, t) { const y = piso(q.d) - 46 + Math.sin(t * .004) * 7, a = q.t < 4000 ? .4 + .6 * Math.abs(Math.sin(t * .012)) : 1; luz(X, q.x, y, 84, '#ffe98a', .75 * a); X.globalAlpha = a; this.sprite('t_' + q.n, q.x, y, .82, Math.sin(t * .003) * .16); X.globalAlpha = 1; X.fillStyle = '#fffbe0'; for (let i = 0; i < 3; i++) { const b = t * .0016 + i * 2.1; destello(X, q.x + Math.cos(b) * 46, y + Math.sin(b * 1.3) * 34, 9 + 5 * Math.sin(t * .008 + i)); } }
 
   oscurece(X, V, I, t, nave) {
