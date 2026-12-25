@@ -5,7 +5,7 @@ import { PALABRAS, CODIGO, aCodigo } from '../shared/palabras.js';
 import { limpiarApodo } from '../shared/apodo.js';
 import { LOGROS, CASCOS, BROCHES, logrosDe, abreCasco, abreBroche } from '../shared/logros.js';
 import { PERSONAJES, LISTA, DUPLAS } from '../shared/personajes.js';
-import { TESOROS } from '../shared/nave/niveles.js';
+import { TESOROS } from '../shared/mundos.js';
 import { GUION } from '../src/historia/guion.js';
 
 const hay = r => assert.ok(existsSync(new URL('../public' + r, import.meta.url)), 'falta ' + r);
@@ -18,6 +18,11 @@ test('los apodos se limpian y las groserías no pasan', () => {
 test('los logros se entregan cuando corresponde', () => {
   const yo = { char: 'miga', on: true }, base = { gano: true, libre: false, nivel: 'n1', casco: 96, combo: 3, gente: [yo, { char: 'trigo', on: true }] }, da = (r, o = {}) => logrosDe({ r: { ...base, ...r }, yo, st: {}, modo: 'coop', ...o });
   assert.deepEqual(da({}).sort(), ['despegue', 'dupla-miga', 'impecable']); assert.ok(!da({}, { modo: 'solo' }).includes('dupla-miga')); assert.ok(!da({ gano: false }).length); assert.ok(da({ combo: 10 }).includes('onda')); assert.ok(da({}, { st: { sacos: 50 } }).includes('barista')); assert.ok(da({ nivel: 'n5' }).includes('fragmento'));
+});
+test('los logros de un mundo no se cuelan en el otro', () => {
+  const yo = { char: 'miga', on: true }, da = r => logrosDe({ r: { gano: true, libre: false, casco: 96, combo: 3, gente: [yo], ...r }, yo, st: {}, modo: 'solo' });
+  assert.deepEqual(da({ nivel: 'c1' }).sort(), ['servicio', 'sinqueja']); assert.ok(da({ nivel: 'c5' }).includes('tomate')); assert.ok(!da({ nivel: 'c5' }).includes('fragmento')); assert.ok(da({ nivel: 'clibre', libre: true, km: 30 }).includes('sinfin')); assert.ok(!da({ nivel: 'libre', libre: true, km: 30 }).includes('sinfin'));
+  const todo = n => Object.fromEntries(['1', '2', '3', '4', '5'].map(k => [n + k, { e: 3 }])), g = logrosDe({ r: { gano: true, nivel: 'c5', casco: 50, combo: 1, gente: [yo] }, yo, st: {}, modo: 'solo', avance: { solo: todo('c') }, tesoros: ['cuchara', 'pocillo', 'batidor', 'receta', 'campanita'] }); for (const l of ['latachef', 'cordon', 'cajon']) assert.ok(g.includes(l), l); for (const l of ['lata', 'quince', 'red']) assert.ok(!g.includes(l), l);
 });
 test('cascos y broches se abren con lo que piden', () => { assert.ok(abreCasco('burbuja', 0)); assert.ok(!abreCasco('galaxia', 14)); assert.ok(abreCasco('galaxia', 15)); assert.ok(!abreCasco('inventado', 99)); assert.ok(abreBroche('luz', [])); assert.ok(!abreBroche('arcoiris', [])); assert.ok(abreBroche('arcoiris', ['quince'])); });
 test('cada personaje tiene su dupla y todas sus imágenes', () => { assert.equal(LISTA.length, 8); assert.equal(DUPLAS.flat().length, 8); for (const c of LISTA) { assert.equal(PERSONAJES[PERSONAJES[c].dupla].dupla, c); for (const r of [`/img/p/${c}.webp`, `/img/p/${c}-ojos.webp`, `/img/p/${c}-feliz.webp`, `/img/hab/${c}.webp`, `/img/tok/${c}.webp`, `/img/juego/${c}.webp`, `/og/${c}.jpg`]) hay(r); } });

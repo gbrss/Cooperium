@@ -9,6 +9,8 @@ import { casco, CASCOS, CABEZA } from './dibujo/cascos.mjs';
 import { ANCHO, ALTO } from '../shared/nave/mapa.js';
 import * as M from './dibujo/worlds.mjs';
 import * as P from './dibujo/props.mjs';
+import * as K from './dibujo/cocina.mjs';
+import { ANCHO as KA, ALTO as KH } from '../shared/cocina/mapa.js';
 import { habitat } from './dibujo/habitat.mjs';
 import { token } from './dibujo/icons.mjs';
 import { logo, label } from './dibujo/logo.mjs';
@@ -53,6 +55,22 @@ if (toca('nave')) {
   mapa.espacio = await lamina({ p0: N.planeta(0), p1: N.planeta(1), p2: N.planeta(2), p3: N.planeta(3), remolino: N.remolino() }, 'img/juego/espacio.webp', { k: .8, zona: [-440, -440, 880, 880], q: 84, ancho: 1500 });
   json('src/juego/laminas/nave.json', mapa); di('nave y cosas');
 }
+/* La cocina, lo que se cocina y el paisaje por donde camina la tortuga */
+if (toca('cocina')) {
+  resetIds(); const k = 1.4, vb = [-40, 0, KA + 80, KH + 20], [a, h, f, i] = await Promise.all([K.cocina(), K.huecoC(), K.frenteC(), K.isla()].map(s => pintar(s, vb, k).png().toBuffer()));
+  await guardar(sharp(await sharp(a).composite([{ input: h, blend: 'dest-out' }]).png().toBuffer()), 'img/juego/cocina.webp', 82);
+  const recorte = (b, x, y, w, h) => sharp(b).extract({ left: Math.round((x - vb[0]) * k), top: Math.round((y - vb[1]) * k), width: Math.round(w * k), height: Math.round(h * k) });
+  await guardar(recorte(f, -10, 50, 1220, 400), 'img/juego/cocina-frente.webp', 84); await guardar(recorte(i, 316, 710, 568, 156), 'img/juego/cocina-isla.webp', 86);
+  const zona = [-240, -330, 480, 480], mapa = { cosas: await lamina(K.COSAS_C(), 'img/juego/cocina-cosas.webp', { k: 1, zona, q: 88 }), afuera: await lamina({ cabeza: K.cabezaT(), pata: K.pataT(), cola: K.colaT(), ...Object.fromEntries(Object.entries(K.PAISAJE).map(([n, f]) => [n, f()])) }, 'img/juego/cocina-afuera.webp', { k: .9, zona, q: 84 }) };
+  mapa.gorros = await lamina(Object.fromEntries([...NOMBRES, 'lata'].map(n => [n, K.gorro(n)])), 'img/juego/gorros.webp', { k: .8, q: 88 });
+  json('src/juego/laminas/cocina.json', mapa);
+  for (const n of ['sopa', 'crema', 'guiso', 'ensalada', 'empanada', 'pizza']) await suelto(K.PLATO[n](), `img/platos/${n}.webp`, { vb: [-50, -68, 100, 76], k: 1.6, q: 88 });
+  for (const [n, f] of Object.entries(K.ING)) await suelto(f(), `img/platos/${n}.webp`, { vb: [-44, -78, 88, 88], k: 1, q: 88 });
+  for (const [id, f] of Object.entries(K.TESOROS_C)) await suelto(f(), `img/tesoros/${id}.webp`, { vb: [-56, -56, 112, 112], k: 2, q: 88 });
+  for (const [n, f] of Object.entries({ plato: K.PLATO.plato, olla: () => K.olla(K.BREW.sopa), cuchillo: K.cuchillo, gaviota: () => K.gaviota(0), rodante: K.rodante, sucio: K.GLOBOS_C.c_agua, gorro: () => K.gorro('ola'), fragmentoC: K.fragmentoC })) await suelto(f(), `img/cosas/${n}.webp`, { k: 2, q: 88 });
+  await suelto(P.tortuga({ mood: 'open' }), 'img/tortuga.webp', { k: 1.6 });
+  di('cocina');
+}
 /* Retratos grandes, con parches para pestañear y alegrarse */
 if (toca('retratos')) {
   const R = {};
@@ -73,14 +91,14 @@ if (toca('sitio')) {
   for (const [id, f] of Object.entries(N.TESOROS)) await suelto(f(), `img/tesoros/${id}.webp`, { vb: [-56, -56, 112, 112], k: 2, q: 88 });
   for (const w of ['nave', 'cocina', 'castillo', 'mar', 'cumbre']) { resetIds(); await suelto(M[w](), `img/mundos/${w}.webp`, { vb: [0, 0, 920, 600], k: 1.3, q: 80 }); }
   await suelto(P.cafetera(), 'img/cafetera.webp', { k: 2 }); await suelto(P.cafetera({ flame: 0 }), 'img/cafetera-quieta.webp', { k: 2 });
-  for (const [n, on] of [['0', [0, 0, 0, 0, 0]], ['1', [1, 0, 0, 0, 0]], ['5', [1, 1, 1, 1, 1]]]) await suelto(P.heart({ open: 11, on, glow: 0 }), `img/corazon-${n}.webp`, { vb: [-160, -170, 320, 300], k: 1.6 });
+  for (const [n, on] of [['0', [0, 0, 0, 0, 0]], ['1', [1, 0, 0, 0, 0]], ['01', [0, 1, 0, 0, 0]], ['11', [1, 1, 0, 0, 0]], ['5', [1, 1, 1, 1, 1]]]) await suelto(P.heart({ open: 11, on, glow: 0 }), `img/corazon-${n}.webp`, { vb: [-160, -170, 320, 300], k: 1.6 });
   resetIds(); await suelto(fondo(0), 'img/portada.webp', { vb: [0, 0, 920, 1040], k: 1.6, q: 80 });
   di('sitio');
 }
 if (toca('portada')) { const R = {}; for (const [n, [vb, f]] of Object.entries(CAPAS)) { resetIds(); const s = f(); R[n] = vb || await caja(s, [-300, -400, 1500, 1400]); await suelto(s, `img/portada/${n}.webp`, { vb: R[n], k: n === 'lomaAncha' ? 1.2 : 1.7, q: 84 }); } json('src/datos/portada.json', R); di('portada'); }
 if (toca('cascos')) { const { conCasco } = await import('./dibujo/escenas.mjs'); for (const t of CASCOS) await suelto(conCasco('miga', { mood: 'happy' }, t), `img/cascos/${t}.webp`, { vb: [-124, -372, 248, 248], k: .9, q: 88 }); di('cascos'); }
 if (toca('cosas')) { for (const [n, f] of Object.entries({ saco: N.saco, parche: N.parche, extintor: N.extintor, llave: N.llave, polizon: () => N.pelusa(0), roca: () => N.roca(0), fragmento: N.fragmento, cable: N.GLOBOS.b_cable, escudo: N.GLOBOS.b_escudo })) await suelto(f(), `img/cosas/${n}.webp`, { k: 2, q: 88 }); di('cosas'); }
-if (toca('escenas')) { for (const [n, f] of Object.entries(ESCENAS)) await suelto(f(), `img/escenas/${n}.webp`, { vb: [0, 0, 1200, 900], k: 1.2, q: 80 }); di('escenas'); }
+if (toca('escenas')) { for (const [n, f] of Object.entries(ESCENAS)) if (!process.env.SOLO || process.env.SOLO.split(',').includes(n)) await suelto(f(), `img/escenas/${n}.webp`, { vb: [0, 0, 1200, 900], k: 1.2, q: 80 }); di('escenas'); }
 /* Íconos de la app y vistas previas para compartir */
 if (toca('compartir')) {
   resetIds();
@@ -99,7 +117,7 @@ if (toca('compartir')) {
   const loma = noche => vol(blob([[-60, 560, 0], [240, 506], [600, 488], [960, 502], [1260, 548, 0], [1260, 700, 0], [-60, 700, 0]]), noche ? '#2b6a66' : '#3f9c74', { s: 10, r: 9, lic: noche ? '#6fc0a0' : '#a6e07c', ro: .9 });
   const fila = [['pomelo', 118, 604, .72], ['aji', 266, 606, .72], ['boldo', 410, 608, .74], ['miga', 556, 612, .8], ['trigo', 706, 610, .76], ['nube', 858, 608, .76], ['cielo', 990, 604, .7], ['ola', 1118, 606, .7]];
   { const l = L(); let s = cielo() + luz(600, 200, 520, '#fff6cc', .95) + loma(); for (const [n, x, y, k] of fila) s += g(ground(96) + A.CAST[n]({  }), `translate(${x} ${y}) scale(${k})`); const c = ['boldo', 'miga', 'trigo', 'nube'].map(n => { const e = fila.find(q => q[0] === n); return [e[1] + PIN[n][0] * e[3], e[2] + PIN[n][1] * e[3]]; }); for (let i = 0; i < 3; i++) s += P.thread([c[i], [(c[i][0] + c[i + 1][0]) / 2, (c[i][1] + c[i + 1][1]) / 2 + 22], c[i + 1]], 3.4); s += g(l.s, `translate(${(1200 - l.w * 1.0) / 2} 186) scale(1)`); await og(s, 'cooperium'); }
-  for (const n of NOMBRES) { const l = L(); let s = cielo(1) + luz(330, 330, 420, PERSONAJES[n].c, .55); for (let i = 0; i < 60; i++) s += flat(ell((i * 7919 % 1200), (i * 104729 % 430), 1 + (i % 3) * .7), '#fff4d6', .7); s += g(P.cafetera(), 'translate(1040 500) rotate(14) scale(.86)') + loma(1); const b = await caja(A.CAST[n]()); const k = Math.min(1.42, 520 / b[3]); s += g(ground(100) + A.CAST[n]({ mood: 'happy' }), `translate(280 604) scale(${k})`) + g(l.s, `translate(520 190) scale(.6)`) + label('¡Te espero en la nave!', 47, '#fff8ec', { x: 520, y: 296, edge: '#2b1836', ew: 14 }) + label('Toca para unirte', 34, '#ffd154', { x: 520, y: 352, edge: '#2b1836', ew: 11 }); await og(s, n); }
+  for (const n of NOMBRES) { const l = L(); let s = cielo(1) + luz(330, 330, 420, PERSONAJES[n].c, .55); for (let i = 0; i < 60; i++) s += flat(ell((i * 7919 % 1200), (i * 104729 % 430), 1 + (i % 3) * .7), '#fff4d6', .7); s += g(P.cafetera(), 'translate(1040 500) rotate(14) scale(.86)') + loma(1); const b = await caja(A.CAST[n]()); const k = Math.min(1.42, 520 / b[3]); s += g(ground(100) + A.CAST[n]({ mood: 'happy' }), `translate(280 604) scale(${k})`) + g(l.s, `translate(520 190) scale(.6)`) + label('¡Juguemos juntos!', 47, '#fff8ec', { x: 520, y: 296, edge: '#2b1836', ew: 14 }) + label('Toca para unirte', 34, '#ffd154', { x: 520, y: 352, edge: '#2b1836', ew: 11 }); await og(s, n); }
   di('compartir');
 }
 for (const p of ['img']) { const ver = (d, n = '') => readdirSync(d).forEach(f => { const s = statSync(d + '/' + f); if (s.isDirectory()) ver(d + '/' + f, n + f + '/'); else console.log(String(Math.round(s.size / 1024)).padStart(5) + ' KB  ' + n + f); }); if (partes.length || process.env.VER) ver(raiz + p); }

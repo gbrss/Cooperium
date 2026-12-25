@@ -5,7 +5,7 @@ import R from "../datos/retratos.json";
 import C from "../datos/portada.json";
 import { PERSONAJES, LISTA } from "../../shared/personajes.js";
 import { LOGROS } from "../../shared/logros.js";
-import { TESOROS } from "../../shared/nave/niveles.js";
+import { TESOROS } from "../../shared/mundos.js";
 import "../estilos/portada.css";
 
 // Dónde se para cada quien: en vertical en dos filas (lienzo de 920 x 1040) y en horizontal en una (1200 x 630).
@@ -18,7 +18,8 @@ const nudos = (pos, orden) => orden.map((c) => [pos[c][0] + PECHO[c][0] * pos[c]
 const FILA1 = ["pomelo", "aji", "cielo", "ola"], FILA2 = ["boldo", "miga", "trigo", "nube"], TODOS = ["pomelo", "aji", "boldo", "miga", "trigo", "nube", "cielo", "ola"];
 const HILOS = [["alto", "atras", ALTO, FILA1, "0 0 920 1040"], ["alto", "", ALTO, FILA2, "0 0 920 1040"], ["ancho", "", ANCHO, TODOS, "0 0 1200 630"]];
 const TAREAS = [["saco", "Echar café a la caldera para que la nave no se detenga"], ["parche", "Tapar las grietas antes de que se vaya el aire"], ["extintor", "Apagar los incendios que se propagan"], ["cable", "Unir los cables: dos personas, una en cada punta"], ["escudo", "Girar el escudo contra la lluvia de piedras"], ["polizon", "Echar a los polizones, que muerden de todo"]];
-const MUNDOS = [["nave", "Nave en emergencia", "Una cafetera espacial, cinco misiones y un remolino que se lo traga todo.", "#ff9a4d", 1], ["cocina", "Cocina de locos", "Un restaurante sobre una tortuga que no se queda quieta.", "#ff5f6d"], ["castillo", "Defensa del castillo", "Un castillo de arena, la marea y muchas sombras con mal genio.", "#ffd154"], ["mar", "Expedición submarina", "Un solo tanque de aire para todo el equipo.", "#3fd3d0"], ["cumbre", "Cordada de montaña", "Todos amarrados a la misma cuerda: si cae uno, tiran los demás.", "#b9c2ff"]];
+const MUNDOS = [["nave", "Nave en emergencia", "Una cafetera espacial, cinco misiones y un remolino que se lo traga todo.", "#ff9a4d", 1], ["cocina", "Cocina de locos", "Un restaurante sobre una tortuga que no se queda quieta, y un pueblo entero con hambre.", "#ff5f6d", 1], ["castillo", "Defensa del castillo", "Un castillo de arena, la marea y muchas sombras con mal genio.", "#ffd154"], ["mar", "Expedición submarina", "Un solo tanque de aire para todo el equipo.", "#3fd3d0"], ["cumbre", "Cordada de montaña", "Todos amarrados a la misma cuerda: si cae uno, tiran los demás.", "#b9c2ff"]];
+const RECETAS = [["cuchillo", "Picar tomates, zapallos y lo que pida la comanda"], ["olla", "Vigilar las ollas: si te distraes, arden"], ["plato", "Servir y correr a la ventana antes de que se cansen"], ["sucio", "Lavar, porque los platos nunca alcanzan"], ["gaviota", "Espantar gaviotas, que se roban la comida"], ["rodante", "Esquivar zapallos cuando la tortuga trota"]];
 const M = Object.keys(LOGROS), corte = Math.ceil(M.length / 2), m0 = PERSONAJES.miga;
 ---
 <Base clase="portada" color="#1f8fa8">
@@ -61,9 +62,24 @@ const M = Object.keys(LOGROS), corte = Math.ceil(M.length / 2), m0 = PERSONAJES.
           <ul class="tareas">{TAREAS.map(([i, t]) => <li><img src={`/img/cosas/${i}.webp`} alt="" width="44" height="44" loading="lazy" />{t}</li>)}</ul>
         </div>
         <figure class="pantalla" data-ve>
-          <div class="marco"><canvas data-demo role="img" aria-label="Partida de demostración: ocho personajes corren por la nave arreglando fallas"></canvas><img class="previa" src="/img/mundos/nave.webp" alt="" loading="lazy" />
-            <div class="tira"><div class="via"><i data-avance></i><img data-cohete src="/img/cafetera.webp" alt="" /></div><span class="mide casco"><i data-casco></i></span><span class="mide presion"><i data-presion></i></span></div></div>
+          <div class="marco"><canvas data-demo="nave" role="img" aria-label="Partida de demostración: ocho personajes corren por la nave arreglando fallas"></canvas><img class="previa" src="/img/mundos/nave.webp" alt="" loading="lazy" />
+            <div class="tira"><div class="via"><i data-avance></i><img data-icono src="/img/cafetera.webp" alt="" /></div><span class="mide casco"><i data-casco></i></span><span class="mide presion"><i data-presion></i></span></div></div>
           <figcaption>Es el juego de verdad: ocho robots están en plena misión.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="cocina" id="cocina">
+      <div class="cuerpo">
+        <div class="texto" data-ve>
+          <h2>Un restaurante encima de una tortuga</h2>
+          <p>En la Cocina los pedidos no paran, el piso se inclina y hay que turnarse para que salga todo caliente:</p>
+          <ul class="tareas">{RECETAS.map(([i, t]) => <li><img src={`/img/cosas/${i}.webp`} alt="" width="44" height="44" loading="lazy" />{t}</li>)}</ul>
+        </div>
+        <figure class="pantalla" data-ve>
+          <div class="marco"><canvas data-demo="cocina" role="img" aria-label="Partida de demostración: ocho personajes cocinan y sirven pedidos"></canvas><img class="previa" src="/img/mundos/cocina.webp" alt="" loading="lazy" />
+            <div class="tira una"><div class="via"><i data-avance></i><img data-icono src="/img/tortuga.webp" alt="" /></div><span class="mide paciencia"><i data-casco></i></span></div></div>
+          <figcaption>Seis recetas, cinco misiones y un turno sin fin.</figcaption>
         </figure>
       </div>
     </section>

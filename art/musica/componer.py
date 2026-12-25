@@ -148,5 +148,47 @@ def nave():
             t = T(4*Q.b); Q.pon(filtro(sum(np.sin(2*np.pi*hz(q + 12)*k*t)/k for k in range(1, 7)), 'low', 2600)*(.5 + .5*np.sign(np.sin(2*np.pi*(BPM/60*4)*t)))*ataque(len(t), .01, .03)*.075, b, .1, .2)
     graba(Q.cierra(-21), 'apuro', 56)
 
+def cocina():
+    """Trote de cocina: bajo que camina, acordeón a contratiempo y percusión de ollas, tabla y cucharas."""
+    BPM, N = 126, 24; P = Pista(BPM, N)
+    A = {'G': 'G3 B3 D4', 'E7': 'E3 G#3 D4', 'Am': 'A3 C4 E4', 'D7': 'F#3 C4 D4', 'C': 'G3 C4 E4', 'Cm': 'G3 C4 Eb4', 'Em': 'G3 B3 E4', 'B7': 'F#3 A3 D#4', 'A7': 'G3 C#4 E4'}
+    B = {'G': 'G2 B2 D3 E3', 'E7': 'E2 G#2 B2 D3', 'Am': 'A2 C3 E3 F#3', 'D7': 'D3 C3 A2 F#2', 'C': 'C3 E3 G3 E3', 'Cm': 'C3 Eb3 G3 Eb3', 'Em': 'E2 G2 B2 E3', 'B7': 'B2 A2 F#2 D#2', 'A7': 'A2 C#3 E3 G3'}
+    C = ['G', 'E7', 'Am', 'D7', 'G', 'E7', 'Am', 'D7', 'C', 'Cm', 'G', 'E7', 'Am', 'D7', 'G', 'D7', 'Em', 'B7', 'Em', 'A7', 'C', 'G', 'A7', 'D7']
+    for i, c in enumerate(C):
+        b = i*4
+        for p, q in enumerate(B[c].split()): P.pon(bajo(hz(m(q)), .82*P.b, .92 if p % 2 == 0 else .74), b + p, 0, .02)
+        for p in range(4):
+            for q in A[c].split(): P.pon(acordeon(hz(m(q) + 12), .13, .17), b + p + .5, -.4, .1)
+            P.pon(maraca(.3 if p % 2 else .2), b + p, .4, .05); P.pon(maraca(.24), b + p + .66, .4, .05)
+        for p, v in ((0, .82), (2, .7)): P.pon(bombo(v), b + p, 0, 0)
+        for p, v in ((1, .3), (3, .32)): P.pon(timbal(v, 250), b + p, .1, .12)          # la tabla de picar
+        for p, v in (((0.66, .16), (1.66, .16), (2.66, .16), (3, .2), (3.33, .16), (3.66, .2)) if i % 4 == 3 else ((1.66, .14), (3.66, .16))): P.pon(clave(v), b + p, -.28, .16)  # las cucharas
+        P.pon(cencerro(.12), b, .3, .12); P.pon(cencerro(.07), b + 2.66, .3, .12)       # la tapa de la olla
+    mel = linea("""D5 .66, E5 .34, G5 1, B5 .66, A5 .34, G5 1 | G#5 .66, F5 .34, E5 1, D5 2 | C5 .66, D5 .34, E5 1, A5 .66, G5 .34, E5 1 | F#5 .66, G5 .34, F#5 .66, E5 .34, D5 1, - 1 |
+        D5 .66, E5 .34, G5 1, B5 .66, D6 .34, B5 1 | G#5 1, B5 1, E6 1, D6 1 | C6 .66, B5 .34, A5 .66, G5 .34, E5 1, C5 1 | D5 .66, F#5 .34, A5 1, D5 1, - 1 |
+        E6 1, C6 .66, G5 .34, E5 1, G5 1 | Eb6 1, C6 .66, G5 .34, Eb5 1, G5 1 | D6 .66, B5 .34, G5 1, B5 .66, D6 .34, G6 1 | E6 .66, D6 .34, B5 1, G#5 2 |
+        A5 .66, B5 .34, C6 1, E6 .66, D6 .34, C6 1 | B5 .66, A5 .34, F#5 1, D5 1, F#5 1 | G5 .66, B5 .34, D6 .66, B5 .34, G5 1, - 1 | A5 .34, B5 .32, C6 .34, D6 1, - 2 |
+        E5 1, G5 .66, B5 .34, E6 1, B5 1 | D#6 .66, C6 .34, B5 1, A5 .66, F#5 .34, D#5 1 | E5 1, G5 .66, B5 .34, E6 1, G6 1 | E6 .66, C#6 .34, A5 1, G5 2 |
+        E5 .66, G5 .34, C6 1, E6 .66, D6 .34, C6 1 | D6 .66, B5 .34, G5 1, D5 2 | C#5 .66, E5 .34, G5 1, A5 .66, C#6 .34, E6 1 | D6 .34, C6 .32, B5 .34, A5 .66, G5 .34, F#5 1, D5 1""")
+    for p, d, n in mel:
+        b = int(p // 32)
+        if b != 1: P.pon(marimba(hz(n), max(d, .5)*P.b, .4), p, .16, .15)
+        if b == 1: P.pon(acordeon(hz(n), d*P.b*.92, .3), p, -.1, .2)
+        if b == 2: P.pon(flauta(hz(n), d*P.b*.9, .15), p, -.2, .24)
+        if b == 0 and d >= 1: P.pon(vibra(hz(n + 12), d*P.b, .06), p, .42, .3)
+        if b == 1: P.pon(marimba(hz(n - 12), d*P.b, .18), p, .3, .16)
+    graba(P.cierra(-18), 'cocina', 80)
+    Q = Pista(BPM, N)  # la prisa: entra cuando se juntan los pedidos
+    for i, c in enumerate(C):
+        b = i*4; n = [m(q) for q in A[c].split()]; r = m(B[c].split()[0])
+        for p in range(4):
+            for u, v in ((0, .13), (.33, .1), (.66, .2)): Q.pon(platillo(v), b + p + u, .35, .04)
+            Q.pon(bombo(.5), b + p, 0, 0); Q.pon(bajo(hz(r + 12), .12, .3), b + p + .66, -.1, .03)
+            for u in (0, .33, .66): Q.pon(timbal(.2 if u else .3, 420 if p % 2 else 360), b + p + u, -.4, .14)
+        for p in (0, 1.66, 3):
+            for q in n[-2:]: Q.pon(acordeon(hz(q + 24), .16, .13), b + p, .2, .2)
+    graba(Q.cierra(-21), 'prisa', 56)
+
 if __name__ == '__main__':
-    menu(); nave()
+    import sys
+    for f in ([globals()[a] for a in sys.argv[1:]] or [menu, nave, cocina]): f()

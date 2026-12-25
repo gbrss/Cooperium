@@ -40,9 +40,13 @@ const pal = $("[data-palabra]"), muestra = ["TORTUGA", "PIANO", "VOLCÁN", "MANZ
 if (!quieto) setInterval(() => { if (document.hidden) return; pal.classList.add("va"); setTimeout(() => { pal.textContent = muestra[++k % muestra.length]; pal.classList.remove("va"); }, 220); }, 2600);
 
 /* La partida de muestra se carga solo si la persona llega hasta ahí */
-const cv = $("[data-demo]"); let D; const cerca = new IntersectionObserver(async ([e]) => {
-  if (!e.isIntersecting || D || navigator.connection?.saveData) return; cerca.disconnect(); const { Demo } = await import("./demo.js"); D = new Demo(cv, { avance: $("[data-avance]"), cohete: $("[data-cohete]"), casco: $("[data-casco]"), presion: $("[data-presion]") });
-  await D.cargar(); cv.closest(".marco").classList.add("viva"); new IntersectionObserver(([v]) => D.corre(v.isIntersecting && !document.hidden), { threshold: 0.05 }).observe(cv); document.addEventListener("visibilitychange", () => D.corre(!document.hidden && cv.getBoundingClientRect().top < innerHeight && cv.getBoundingClientRect().bottom > 0));
-}, { rootMargin: "500px 0px" }); cerca.observe(cv);
+for (const cv of document.querySelectorAll("[data-demo]")) {
+  const marco = cv.closest(".marco"), T = (q) => marco.querySelector(`[data-${q}]`), t = { avance: T("avance"), icono: T("icono"), casco: T("casco"), presion: T("presion") }; let D;
+  const pinta = (V) => { t.avance.style.width = t.icono.style.left = V.avance / 10 + "%"; t.casco.style.transform = `scaleX(${V.casco / 100})`; if (t.presion) t.presion.style.transform = `scaleX(${V.presion / 100})`; };
+  const cerca = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting || D || navigator.connection?.saveData) return; cerca.disconnect(); const { Demo } = await import("./demo.js"); D = new Demo(cv, cv.dataset.demo, pinta);
+    await D.cargar(); marco.classList.add("viva"); new IntersectionObserver(([v]) => D.corre(v.isIntersecting && !document.hidden), { threshold: 0.05 }).observe(cv); document.addEventListener("visibilitychange", () => D.corre(!document.hidden && cv.getBoundingClientRect().top < innerHeight && cv.getBoundingClientRect().bottom > 0));
+  }, { rootMargin: "500px 0px" }); cerca.observe(cv);
+}
 
 instala($("[data-instalar]"), $("[data-iphone]"));

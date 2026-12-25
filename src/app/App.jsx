@@ -11,6 +11,8 @@ import { aCodigo, CODIGO } from '../../shared/palabras.js';
 import { PERSONAJES } from '../../shared/personajes.js';
 import { toca, musica, despierta } from '../juego/sonido.js';
 import { Instalar } from './Instalar.jsx';
+import { LISTA_MUNDOS, mundoDe } from '../../shared/mundos.js';
+import { GUION } from '../historia/guion.js';
 
 const deRuta = () => { const s = location.pathname.match(/^\/sala\/([^/]+)/), a = location.pathname.match(/^\/amigo\/([^/]+)/); return { sala: s ? aCodigo(decodeURIComponent(s[1])) : null, amigo: a ? a[1].toUpperCase().replace(/[^A-Z0-9]/g, '') : null }; };
 const PESTANAS = [['jugar', 'jugar', 'Jugar'], ['traje', 'persona', 'Personaje'], ['perfil', 'copa', 'Progreso'], ['amigos', 'gente', 'Amigos']];
@@ -38,23 +40,24 @@ export default function App() {
   else if (r.sala != null) pantalla = info?.existe === false ? <NoHay codigo={r.sala} casa={casa} /> : <Sala key={r.sala} codigo={r.sala} alSalir={casa} />;
   else if (v?.q === 'solo') pantalla = <Solo nivel={v.nivel} alSalir={() => pv(null)} />;
   else pantalla = <div class="casa"><nav aria-label="Secciones">{PESTANAS.map(([k, i, t]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => { toca('boton'); pt(k); history.replaceState(null, '', '#' + k); scrollTo(0, 0); }}><Icono n={i} /><span>{t}</span>{k === 'amigos' && E.pedidos > 0 && <i class="punto">{E.pedidos}</i>}</button>)}</nav>
-    {tab === 'jugar' && <Inicio abre={abre} ir={ir} libre={() => pv({ q: 'solo', nivel: 'libre' })} />}{tab === 'traje' && <Traje />}{tab === 'perfil' && <Perfil alGoogle={google} />}{tab === 'amigos' && <Amigos alUnirse={ir} />}</div>;
+    {tab === 'jugar' && <Inicio abre={abre} ir={ir} al={nivel => pv({ q: 'solo', nivel })} />}{tab === 'traje' && <Traje />}{tab === 'perfil' && <Perfil alGoogle={google} />}{tab === 'amigos' && <Amigos alUnirse={ir} />}</div>;
   return <>{pantalla}<Avisos /></>;
 }
 const NoHay = ({ codigo, casa }) => <main class="espera"><Retrato c="trigo" /><h1>Esa sala ya no está</h1><p>{codigo} se cerró o la palabra tiene un error.</p><Btn onClick={casa}>Ir al inicio</Btn></main>;
 
-function Inicio({ abre, ir, libre }) {
-  const yo = E.yo, [c, pc] = useState(''), [en, pe] = useState([]), [top, pto] = useState(null), ns = siguiente(yo, 'solo'), n = ns || siguiente(yo, 'coop'), N = NIVELES[n || 'n5'], antes = lee('sala', null);
-  useEffect(() => { if (!yo.local) pide('/amigos').then(r => pe(r.amigos.filter(a => a.linea))).catch(() => {}); pide('/marcas').then(r => pto(r.top)).catch(() => {}); }, []);
+function Inicio({ abre, ir, al }) {
+  const yo = E.yo, [c, pc] = useState(''), [en, pe] = useState([]), [top, pto] = useState(null), ns = siguiente(yo, 'solo'), n = ns || siguiente(yo, 'coop'), k = n || 'c5', N = NIVELES[k], M = mundoDe(k), antes = lee('sala', null);
+  useEffect(() => { if (!yo.local) pide('/amigos').then(r => pe(r.amigos.filter(a => a.linea))).catch(() => {}); pide('/marcas').then(r => pto(r.tops || { nave: r.top })).catch(() => {}); }, []);
   return <section class="seccion inicio"><header class="saludo"><a href="/" aria-label="Portada de Cooperium"><img src="/img/logo.webp" alt="Cooperium" width="200" /></a><p class="pildora"><Icono n="estrella" />{yo.estrellas}</p></header>
-    <article class="historia"><img src={`/img/escenas/${{ n1: 'despegue', n2: 'piedras', n3: 'apagon', n4: 'polizones', n5: 'remolino' }[n || 'n5']}.webp`} alt="" /><div><small>{ns ? 'Capítulo 1 · La Cafetera' : n ? 'Capítulo 1 · Ahora en equipo' : 'Capítulo 1 completo'}</small><h1>{N.n}. {N.titulo}</h1><p>{N.lema}</p></div><Retrato c={yo.char} feliz /></article>
+    <article class="historia"><img src={`/img/escenas/${GUION[k].antes.at(-1).e}.webp`} alt="" /><div><small>{ns ? `Capítulo ${M.cap} · ${M.lugar}` : n ? `Capítulo ${M.cap} · Ahora en equipo` : 'Dos capítulos completos'}</small><h1>{N.n}. {N.titulo}</h1><p>{N.lema}</p></div><Retrato c={yo.char} feliz /></article>
     <div class="dos grandes"><Btn onClick={() => abre(1)}><span>Solo<small>con Lata, el robot</small></span></Btn><Btn clase="agua" onClick={() => abre(0)}><span>Con amigos<small>de 2 a 8, cada uno en lo suyo</small></span></Btn></div>
     <Instalar />
     {antes && <Btn clase="ancho uva chico" onClick={() => { guarda('sala', null); ir(antes); }}>Volver a la sala {antes}</Btn>}
     <form class="junto" onSubmit={e => { e.preventDefault(); toca('listo'); ir(c); }}><label><span class="sr">Palabra de la sala</span><input class="campo" value={c} onInput={e => pc(e.currentTarget.value.toUpperCase())} placeholder="Palabra de la sala" autocapitalize="characters" autocomplete="off" spellcheck={false} maxLength={13} /></label><button class="btn crema" disabled={aCodigo(c).length < 3}>Entrar</button></form>
     {en.length > 0 && <><h2>En línea</h2><ul class="lista">{en.map(a => <li key={a.id}><Ficha c={a.char} /><span><b>{a.nick}</b><small class="si">{a.sala ? `En la sala ${a.sala}` : 'En línea'}</small></span>{a.sala && <Btn clase="chico agua" onClick={() => ir(a.sala)}>Unirme</Btn>}</li>)}</ul></>}
-    <button type="button" class="tarjeta libre" onClick={() => { toca('boton'); libre(); }}><img src="/img/mundos/nave.webp" alt="" loading="lazy" /><span><h2>Viaje libre</h2><p>{yo.avance.solo.libre ? `Tu récord: ${yo.avance.solo.libre.m.toLocaleString('es-CL')} km` : '¿Hasta dónde aguanta la cafetera?'}</p></span><Icono n="sigue" /></button>
-    {top?.length > 0 && <><h2>Los que llegaron más lejos</h2><ol class="lista top">{top.slice(0, 5).map((m, i) => <li key={i}><b>{i + 1}</b><span><b>{m.equipo}</b><small>{m.n === 1 ? 'con Lata' : `${m.n} a bordo`}</small></span><b>{m.km.toLocaleString('es-CL')} km</b></li>)}</ol></>}
-    <h2>Los otros mundos</h2><ul class="mundos">{[['cocina', 'Cocina de locos'], ['castillo', 'Defensa del castillo'], ['mar', 'Expedición submarina'], ['cumbre', 'Cordada de montaña']].map(([k, t]) => <li key={k}><img src={`/img/mundos/${k}.webp`} alt="" loading="lazy" /><span><b>{t}</b><small>En construcción</small></span></li>)}</ul></section>;
+    <h2>Mundos</h2><ul class="mundos">{LISTA_MUNDOS.map(m => { const e = m.orden.reduce((t, q) => t + Math.max(yo.avance.solo[q]?.e || 0, yo.avance.coop[q]?.e || 0), 0); return <li key={m.id} class="abre"><button type="button" onClick={() => { toca('boton'); al(m.orden.find(q => !yo.avance.solo[q]?.e) || m.orden[0]); }}><img src={`/img/mundos/${m.id}.webp`} alt="" loading="lazy" /><span><b>{m.n}</b><small><Icono n="estrella" />{e} de {m.orden.length * 3}</small></span></button></li>; })}</ul>
+    <h2>Sin meta, hasta donde aguanten</h2>{LISTA_MUNDOS.map(m => { const r = yo.avance.solo[m.libre]; return <button key={m.id} type="button" class="tarjeta libre" onClick={() => { toca('boton'); al(m.libre); }}><img src={`/img/mundos/${m.id}.webp`} alt="" loading="lazy" /><span><h2>{NIVELES[m.libre].titulo}</h2><p>{r ? `Tu récord: ${r.m.toLocaleString('es-CL')} ${m.unidad}` : m.lema}</p></span><Icono n="sigue" /></button>; })}
+    {LISTA_MUNDOS.map(m => top?.[m.id]?.length > 0 && <div key={m.id} class="marcas"><h2>{m.id === 'nave' ? 'Los que llegaron más lejos' : 'Los que sirvieron más platos'}</h2><ol class="lista top">{top[m.id].slice(0, 5).map((q, i) => <li key={i}><b>{i + 1}</b><span><b>{q.equipo}</b><small>{q.n === 1 ? 'con Lata' : `${q.n} en el equipo`}</small></span><b>{q.km.toLocaleString('es-CL')} {m.unidad}</b></li>)}</ol></div>)}
+    <h2>Lo que viene</h2><ul class="mundos">{[['castillo', 'Defensa del castillo'], ['mar', 'Expedición submarina'], ['cumbre', 'Cordada de montaña']].map(([k, t]) => <li key={k}><img src={`/img/mundos/${k}.webp`} alt="" loading="lazy" /><span><b>{t}</b><small>En construcción</small></span></li>)}</ul></section>;
 }
 export { reloj, Estrellas, PERSONAJES };

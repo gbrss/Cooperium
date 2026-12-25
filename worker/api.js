@@ -7,7 +7,7 @@ import { saveMatch } from "./results.js";
 import { admin } from "./admin.js";
 import { json, fail, body, sameOrigin, cleanNick, cleanText, tooMany, ipOf } from "./util.js";
 import { PERSONAJES } from "../shared/personajes.js";
-import { NIVELES, estrellasDe, tiempoEstrella } from "../shared/nave/niveles.js";
+import { NIVELES, estrellasDe, tiempoEstrella, minimo, mundoDe, LISTA_MUNDOS } from "../shared/mundos.js";
 import { PALABRAS, CODIGO, aCodigo } from "../shared/palabras.js";
 import { abreCasco, abreBroche } from "../shared/logros.js";
 
@@ -36,8 +36,9 @@ export async function api(request, env) {
   const code = path.match(/^\/salas\/([A-Z0-9]{3,13})$/);
   if (code && method === "GET") return CODIGO.test(code[1]) ? json(await roomStub(env, code[1]).info()) : json({ existe: false });
   if (path === "/marcas" && method === "GET") {
-    const top = await db.select({ equipo: matches.team, km: matches.km, n: matches.players, modo: matches.mode }).from(matches).where(eq(matches.level, "libre")).orderBy(desc(matches.km)).limit(20);
-    return json({ top });
+    const de = (level) => db.select({ equipo: matches.team, km: matches.km, n: matches.players, modo: matches.mode }).from(matches).where(eq(matches.level, level)).orderBy(desc(matches.km)).limit(20);
+    const [nave, cocina] = await db.batch(LISTA_MUNDOS.map((m) => de(m.libre)));
+    return json({ top: nave, tops: { nave, cocina } });
   }
   if (path === "/mensaje" && method === "POST") {
     const d = await body(request), text = cleanText(d.texto, 1500); if (text.length < 5) return fail("Cuéntanos un poco más.");
@@ -124,8 +125,8 @@ export async function api(request, env) {
 function checkSolo(p) {
   const n = NIVELES[p?.nivel], num = (v, a, b) => Math.max(a, Math.min(b, Math.round(Number(v) || 0))); if (!n || !PERSONAJES[p.char]) return null;
   const seg = num(p.seg, 0, 7200), libre = !!n.libre, gano = libre || p.gano === true, casco = num(p.casco, 0, 100);
-  if (gano && !libre && seg < n.meta * 0.66) return null;
-  const km = libre ? num(p.km, 0, seg * 14) : num(p.km, 0, 5000), e = {}, top = Math.ceil(seg / 1.5) + 5;
-  for (const k of ["reparar", "sacos", "rebotes", "parches", "fuegos", "cables", "pelusas", "levantar", "caidas"]) e[k] = num(p.e?.[k], 0, top); e.camino = num(p.e?.camino, 0, seg * 700);
+  if (gano && !libre && seg < minimo(p.nivel)) return null;
+  const km = libre ? num(p.km, 0, mundoDe(p.nivel).id === "nave" ? seg * 14 : seg / 4) : num(p.km, 0, 5000), e = {}, top = Math.ceil(seg / 1.5) + 5;
+  for (const k of ["reparar", "sacos", "rebotes", "parches", "fuegos", "cables", "pelusas", "levantar", "caidas", "picar", "platos", "lavados", "ollas", "gaviotas"]) if (p.e?.[k] !== undefined) e[k] = num(p.e[k], 0, top); e.camino = num(p.e?.camino, 0, seg * 700);
   return { gano, libre, nivel: p.nivel, seg, casco, km, estrellas: libre ? 0 : estrellasDe(p.nivel, gano, casco, seg), tope: libre ? 0 : tiempoEstrella(p.nivel), combo: num(p.combo, 0, top), tesoro: n.tesoro && p.tesoro === n.tesoro ? n.tesoro : null, gente: [{ id: 1, char: p.char, on: true, e }] };
 }

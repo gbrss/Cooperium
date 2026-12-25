@@ -3,7 +3,7 @@ import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { database, sha256 } from "./db.js";
 import { users, sessions, progress, unlocks, friends, matchPlayers, invites } from "./schema.js";
 import { cookies, cookie, randomCode } from "./util.js";
-import { ORDEN } from "../shared/nave/niveles.js";
+import { NIVELES, TODAS } from "../shared/mundos.js";
 
 const YEAR = 400 * 86400; // lo máximo que permite el navegador
 export const COOKIE = "cooperium";
@@ -38,7 +38,7 @@ export async function createUser(env, { nick, char = "miga", google = null }) {
   throw new Error("No se pudo crear la cuenta");
 }
 
-export const starsOf = (avance) => ORDEN.reduce((s, n) => s + Math.max(avance.solo[n]?.e || 0, avance.coop[n]?.e || 0), 0);
+export const starsOf = (avance) => TODAS.reduce((s, n) => s + Math.max(avance.solo[n]?.e || 0, avance.coop[n]?.e || 0), 0);
 /** Avance y colección desde las filas de la base. */
 export function build(rowsP, rowsU) {
   const avance = { solo: {}, coop: {} }; for (const p of rowsP) (avance[p.mode] ||= {})[p.level] = { e: p.stars, m: p.best, v: p.plays };
@@ -60,7 +60,7 @@ export async function mergeInto(env, guest, account) {
   const [gp, ap, gu] = await db.batch([db.select().from(progress).where(eq(progress.user, guest.id)), db.select().from(progress).where(eq(progress.user, account.id)), db.select().from(unlocks).where(eq(unlocks.user, guest.id))]);
   const mine = new Map(ap.map((r) => [r.mode + r.level, r])), ops = [];
   for (const r of gp) {
-    const o = mine.get(r.mode + r.level), row = { user: account.id, mode: r.mode, level: r.level, stars: Math.max(r.stars, o?.stars || 0), best: r.level === "libre" ? Math.max(r.best, o?.best || 0) : Math.min(r.best || 1e9, o?.best || 1e9), plays: r.plays + (o?.plays || 0), at: Math.max(r.at, o?.at || 0) };
+    const o = mine.get(r.mode + r.level), row = { user: account.id, mode: r.mode, level: r.level, stars: Math.max(r.stars, o?.stars || 0), best: NIVELES[r.level]?.libre ? Math.max(r.best, o?.best || 0) : Math.min(r.best || 1e9, o?.best || 1e9), plays: r.plays + (o?.plays || 0), at: Math.max(r.at, o?.at || 0) };
     ops.push(db.insert(progress).values(row).onConflictDoUpdate({ target: [progress.user, progress.mode, progress.level], set: row }));
   }
   for (const r of gu) ops.push(db.insert(unlocks).values({ ...r, user: account.id }).onConflictDoNothing());

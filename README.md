@@ -6,7 +6,7 @@
 
 ### El juego que se gana entre todos.
 
-Una cafetera espacial se cae a pedazos y nadie alcanza a arreglarla solo.<br>
+Una cafetera espacial que se cae a pedazos y un restaurante encima de una tortuga.<br>
 De 2 a 8 personas, cada una en su pantalla, o en solitario con un robot de copiloto.
 
 ![Astro](https://img.shields.io/badge/Astro-7-ffd154?style=for-the-badge&logo=astro&logoColor=white&labelColor=2b1836)
@@ -15,7 +15,7 @@ De 2 a 8 personas, cada una en su pantalla, o en solitario con un robot de copil
 ![Durable Objects](https://img.shields.io/badge/Durable_Objects-WebSockets-ffd154?style=for-the-badge&labelColor=2b1836)
 ![D1](https://img.shields.io/badge/D1-Drizzle-ffd154?style=for-the-badge&logo=drizzle&logoColor=white&labelColor=2b1836)
 
-[Vista previa](#-vista-previa) · [La Nave](#-la-nave-en-emergencia) · [Personajes](#-los-ocho) · [Tu cuenta](#-tu-cuenta) · [Cómo funciona](#%EF%B8%8F-cómo-funciona) · [Inicio rápido](#-inicio-rápido) · [Publicar](#%EF%B8%8F-publicar-en-cloudflare) · [Seguridad](#-seguridad)
+[Vista previa](#-vista-previa) · [La Nave](#-la-nave-en-emergencia) · [La Cocina](#-cocina-de-locos) · [Personajes](#-los-ocho) · [Tu cuenta](#-tu-cuenta) · [Cómo funciona](#%EF%B8%8F-cómo-funciona) · [Inicio rápido](#-inicio-rápido) · [Publicar](#%EF%B8%8F-publicar-en-cloudflare) · [Seguridad](#-seguridad)
 
 <img src="docs/portada.jpg" alt="Portada de Cooperium: los ocho personajes unidos por un hilo de luz" width="100%">
 
@@ -38,13 +38,19 @@ De 2 a 8 personas, cada una en su pantalla, o en solitario con un robot de copil
 
 <br><br>
 
-<img src="docs/nave.jpg" alt="La nave completa en el computador" width="49%">&nbsp;<img src="docs/remolino.jpg" alt="El enlace final en el centro del Remolino" width="49%">
+<img src="docs/movil-tortuga.jpg" alt="Comienza la historia de la Cocina" width="24%">&nbsp;
+<img src="docs/movil-cocina.jpg" alt="Un equipo cocinando sopas y ensaladas" width="24%">&nbsp;
+<img src="docs/movil-olla.jpg" alt="Todos revuelven la gran olla y aparece el fragmento" width="24%">
+
+<br><br>
+
+<img src="docs/nave.jpg" alt="La nave completa en el computador" width="49%">&nbsp;<img src="docs/cocina.jpg" alt="Ocho cocineros frente al mar en Cocina de locos" width="49%">
 
 </div>
 
 ## 🚀 La Nave en emergencia
 
-El primero de los cinco mundos ya se puede jugar completo.
+El primer mundo: una cafetera espacial donde todo falla al mismo tiempo.
 
 | Misión | Qué trae |
 | --- | --- |
@@ -57,13 +63,31 @@ El primero de los cinco mundos ya se puede jugar completo.
 
 - **Historia en solitario y en equipo,** con escenas ilustradas antes y después de cada misión.
 - **Tres estrellas por misión:** llegar, cuidar el casco y no demorarse.
-- **Los combos crecen si se turnan.** Arreglar algo después de que otra persona arregló lo suyo hace que la nave corra más.
-- **Lata, el robot,** acompaña en solitario y completa equipos chicos. Con un toque sobre una falla sabe adónde ir.
+- **Los combos crecen si se turnan.** Arreglar algo después de que otra persona arregló lo suyo hace que la nave corra más, y en la cocina pasa igual con cada paso del plato.
+- **Lata, el robot,** acompaña en solitario y completa equipos chicos. Con un toque sobre una falla o un puesto sabe adónde ir.
 - **Modo tranquilo** con menos fallas y más tiempo.
 - **La dificultad se ajusta** a cuántas personas hay a bordo, también si alguien entra o sale a mitad de camino.
 - **Palanca táctil, teclado o mando,** en vertical, en horizontal y en el computador.
 
-Los otros mundos están en construcción: **Cocina de locos**, **Defensa del castillo**, **Expedición submarina** y **Cordada de montaña**.
+## 🍲 Cocina de locos
+
+El segundo mundo: un restaurante sobre una tortuga gigante que no se queda quieta. Está abierto desde el principio y tiene su propia historia.
+
+| Misión | Qué trae |
+| --- | --- |
+| **1. Primer servicio** | Picar, cocinar, servir y a la ventana. |
+| **2. Hora punta** | Más hambre y menos platos: alguien lava. |
+| **3. Cuesta abajo** | El piso se inclina y ruedan los zapallos. |
+| **4. Gaviotas con hambre** | Se llevan lo que quede en el mesón. |
+| **5. La gran olla** | Un pueblo entero, y al final todos revuelven a la vez. |
+| **Turno sin fin** | Hasta que se acabe la paciencia. |
+
+- **Seis recetas** de dos ingredientes, con su comanda dibujada: qué lleva y cuánto le queda.
+- **Las ollas avisan** cuando están listas, y si nadie las mira se incendian.
+- **Una guía** señala el siguiente paso solo hasta que lo aprendes.
+- **Las habilidades cambian de oficio:** Ají pica y lava más rápido, Boldo guarda un plato en la boca, Ola encuentra propinas y Nube adivina el próximo pedido.
+
+Los otros mundos están en construcción: **Defensa del castillo**, **Expedición submarina** y **Cordada de montaña**.
 
 ## 🐾 Los ocho
 
@@ -73,12 +97,12 @@ Los otros mundos están en construcción: **Cocina de locos**, **Defensa del cas
 | --- | --- | --- |
 | **Miga** | Pudú | Embestida: un impulso que la saca de apuros |
 | **Trigo** | Quirquincho | Coraza: aguanta un golpe extra |
-| **Ají** | Carpintero negro | Mano rápida: repara en menos tiempo |
+| **Ají** | Carpintero negro | Mano rápida: repara, pica y lava en menos tiempo |
 | **Boldo** | Ranita de Darwin | Bolsillo: guarda un objeto extra en la boca |
-| **Ola** | Chungungo | Buen ojo: ve repuestos que el resto pasa por alto |
+| **Ola** | Chungungo | Buen ojo: encuentra repuestos y propinas que nadie más ve |
 | **Pomelo** | Flamenco chileno | Toque final: los combos duran más |
 | **Cielo** | Cóndor andino | Abrazo: levanta caídos en la mitad del tiempo |
-| **Nube** | Chinchilla | Pronóstico: ve la próxima falla antes que nadie |
+| **Nube** | Chinchilla | Pronóstico: adivina la próxima falla y el próximo pedido |
 
 Dibujos, música y efectos son originales y se generan con código desde la carpeta `art/`.
 
@@ -93,7 +117,7 @@ Las voces son sintéticas: salen de [Supertonic 3](https://huggingface.co/Supert
 - **Para empezar basta un apodo.** El avance queda en ese navegador.
 - **Con Google** el avance te sigue a cualquier equipo. Solo se guarda un identificador: ni nombre, ni correo, ni foto.
 - **Amigos** con código o enlace, para ver quién está en línea, unirse a su sala o invitarlo a la tuya.
-- **21 logros, 5 tesoros escondidos, 5 cascos y 5 broches.** Cuatro logros solo salen en dupla.
+- **32 logros, 10 tesoros escondidos, 5 cascos y 6 broches.** Cuatro logros solo salen en dupla.
 - **Salas con una palabra** fácil de decir en voz alta, enlace para WhatsApp y vista previa con el personaje de quien invita.
 - **Sin chat libre:** ocho frases rápidas, para que cualquiera pueda jugar tranquilo.
 - **Se instala como app** en Android, iPhone y computador. El modo solitario funciona sin conexión y guarda el resultado al volver.
@@ -114,7 +138,7 @@ flowchart LR
     W <-->|OpenID| G["Google"]
 ```
 
-- **Una sola simulación** (`shared/nave/`) corre en el servidor para las salas y en el navegador para el solitario.
+- **Una sola simulación** por mundo (`shared/nave/`, `shared/cocina/`) corre en el servidor para las salas y en el navegador para el solitario.
 - **Cada quien mueve a su personaje sin esperar a la red.** La nave, las fallas y los objetos los decide la sala, que rechaza los saltos imposibles.
 - **La sala da 20 pasos y envía 10 fotos por segundo.** Con ocho personas son unos 5 KB/s para cada una.
 - **Si se corta la conexión o el servidor se reinicia,** la partida sigue desde la última copia guardada.
@@ -124,7 +148,7 @@ flowchart LR
 src/
 ├── pages/        portada, juego, panel, privacidad y términos
 ├── app/          pantallas del juego: inicio, sala, mapa, perfil, amigos
-├── juego/        dibujo en canvas, controles, sonido y la Nave
+├── juego/        dibujo en canvas, controles, sonido y los dos mundos
 ├── historia/     guion de las escenas
 └── estilos/      estilos de la portada, del juego y del panel
 worker/           rutas, cuentas, Google, sala en vivo y base de datos

@@ -1,7 +1,7 @@
 // Estado compartido de la app: quién eres, tu avance y lo que queda por enviar cuando no hay conexión.
 import { useEffect, useState } from 'preact/hooks';
 import { logrosDe } from '../../shared/logros.js';
-import { ORDEN, NIVELES, estrellasDe } from '../../shared/nave/niveles.js';
+import { NIVELES, TODAS, antesDe } from '../../shared/mundos.js';
 
 const lee = (k, d) => { try { return JSON.parse(localStorage.getItem('cooperium-' + k)) ?? d; } catch { return d; } };
 export const guarda = (k, v) => { try { v === null ? localStorage.removeItem('cooperium-' + k) : localStorage.setItem('cooperium-' + k, JSON.stringify(v)); } catch {} };
@@ -54,9 +54,9 @@ export async function vacia(quiere) {
   const cola = lee('cola', []); if (!cola.length || !E.yo || E.yo.local) { if (quiere) throw new Error('sin red'); return null; }
   const { guardadas, premio, yo } = await pide('/solo', { partidas: cola }); guarda('cola', lee('cola', []).filter(p => !guardadas.includes(p.uid))); cambia({ yo, enLinea: true }); return premio;
 }
-export const sumaEstrellas = av => ORDEN.reduce((s, n) => s + Math.max(av?.solo?.[n]?.e || 0, av?.coop?.[n]?.e || 0), 0);
-/** Una misión se abre al completar la anterior, en solitario o en equipo. */
-export const abierta = (yo, n) => { if (n === 'libre') return true; const i = ORDEN.indexOf(n); return i <= 0 || ['solo', 'coop'].some(m => yo?.avance?.[m]?.[ORDEN[i - 1]]?.e); };
-export const siguiente = (yo, modo) => ORDEN.find(n => !yo?.avance?.[modo]?.[n]?.e && abierta(yo, n)) || null;
-export { NIVELES, ORDEN, estrellasDe };
+export const sumaEstrellas = av => TODAS.reduce((s, n) => s + Math.max(av?.solo?.[n]?.e || 0, av?.coop?.[n]?.e || 0), 0);
+/** Una misión se abre al completar la anterior del mismo mundo, en solitario o en equipo. Los mundos parten abiertos. */
+export const abierta = (yo, n) => { const a = NIVELES[n]?.libre ? null : antesDe(n); return !a || ['solo', 'coop'].some(m => yo?.avance?.[m]?.[a]?.e); };
+export const siguiente = (yo, modo) => TODAS.find(n => !yo?.avance?.[modo]?.[n]?.e && abierta(yo, n)) || null;
+export { NIVELES };
 export const reloj = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

@@ -11,8 +11,9 @@ const imgs = {};
 export const cargarTiteres = chars => Promise.all([...new Set(chars)].map(async c => { imgs[c] ||= await imagen(`/img/juego/${c}.webp`); }));
 
 export class Titere {
-  constructor({ id, char, nick = '', casco = 'burbuja', broche = 'luz' }) {
+  constructor({ id, char, nick = '', casco = 'burbuja', broche = 'luz' }, { escala = 1, gorro = null } = {}) {
     Object.assign(this, { id, char, nick, broche, L: LAM[char], esc: (PERSONAJES[char] || LATA).esc, color: (PERSONAJES[char] || LATA).c, flip: 1, fase: 0, bob: 0, sem: (id * 97) % 7, ojo: 1500 + (id * 733) % 2500, cae: 0, susto: 0, feliz: 0, estela: [], trabajo: 0 });
+    this.esc *= escala; this.gorro = gorro; // en la cocina llevan gorro en vez de casco
     this.casco = LAM[char].c['casco_' + casco] ? casco : 'burbuja';
   }
   get alto() { return ALTO[this.char] * this.esc; }
@@ -37,13 +38,13 @@ export class Titere {
     const ap = 1 + (camina ? Math.abs(w) * .035 - .012 : resp * .011) + (this.feliz > 0 ? Math.abs(Math.sin(this.feliz * .012)) * .06 : 0);
     if (this.feliz > 0) x.translate(0, -Math.abs(Math.sin(this.feliz * .0095)) * 26);
     x.scale(S * (Math.abs(this.flip) < .08 ? .08 * Math.sign(this.flip || 1) : this.flip) * (2 - ap), S * ap); x.translate(0, -this.bob / S * .4);
-    const c = this.L.c; this.pieza(x, 'vidrio'); this.pieza(x, 'fondo');
+    const c = this.L.c; if (!this.gorro) this.pieza(x, 'vidrio'); this.pieza(x, 'fondo');
     if (this.char === 'pomelo') { if (camina || trepa) { this.pierna(x, 'piernaI', -w * .4, Math.max(0, -w) * 14, -14); this.pierna(x, 'piernaI', w * .4, Math.max(0, w) * 14); } else { this.pieza(x, 'plegada'); this.pieza(x, 'piernaI'); } }
     else if (SOLO_PIES.has(this.char)) { this.pierna(x, 'piernaI', w * .12, Math.max(0, w) * 15, camina ? -w * 9 : 0); this.pierna(x, 'piernaD', w * .12, Math.max(0, -w) * 15, camina ? w * 9 : 0); }
     else { this.pierna(x, 'piernaI', camina ? w * .46 : 0, Math.max(0, w) * (trepa ? 18 : 11)); this.pierna(x, 'piernaD', camina ? -w * .46 : 0, Math.max(0, -w) * (trepa ? 18 : 11)); }
     x.translate(0, -this.bob / S * .6 - (camina ? 2 : 0));
     this.pieza(x, 'frente'); const cara = e.caido || this.ojo < 0 ? 'cara_shut' : this.susto > 0 ? 'cara_scared' : this.feliz > 0 ? 'cara_happy' : null; if (cara) this.pieza(x, cara);
-    this.pieza(x, 'casco_' + this.casco); this.pieza(x, 'encima'); x.restore();
+    if (this.gorro) { const { img, k, c: g } = this.gorro; if (g) x.drawImage(img, g[0], g[1], g[2], g[3], g[4], g[5], g[2] / k, g[3] / k); } else this.pieza(x, 'casco_' + this.casco); this.pieza(x, 'encima'); x.restore();
     if (this.cae > .5) { x.fillStyle = '#ffd154'; for (let i = 0; i < 3; i++) { const a = t * .004 + i * 2.094; estrella(x, e.x - this.flip * this.alto * .62 + Math.cos(a) * 34, e.y - 62 + Math.sin(a) * 10, 8 + Math.sin(a) * 2, a); } }
   }
 }

@@ -4,10 +4,10 @@ import { database } from "./db.js";
 import { users, progress, unlocks, matches, matchPlayers } from "./schema.js";
 import { build } from "./account.js";
 import { logrosDe, CASCOS } from "../shared/logros.js";
-import { NIVELES } from "../shared/nave/niveles.js";
+import { NIVELES } from "../shared/mundos.js";
 
 export async function saveMatch(env, mode, r, people) {
-  // people: [{ user, id, char }]; r = resultado de la nave
+  // people: [{ user, id, char }]; r = resultado de la partida
   const db = await database(env), now = Date.now(), id = crypto.randomUUID(), ids = [...new Set(people.map((p) => p.user))];
   if (!ids.length || !NIVELES[r.nivel]) return {};
   const [us, ps, ks] = await db.batch([db.select().from(users).where(inArray(users.id, ids)), db.select().from(progress).where(inArray(progress.user, ids)), db.select().from(unlocks).where(inArray(unlocks.user, ids))]);
@@ -17,7 +17,7 @@ export async function saveMatch(env, mode, r, people) {
     const me = people.find((p) => p.user === u.id), row = r.gente.find((g) => g.id === me.id) || { e: {} };
     const before = build(ps.filter((p) => p.user === u.id), ks.filter((k) => k.user === u.id)), st = JSON.parse(u.stats || "{}");
     for (const [k, v] of Object.entries(row.e)) st[k] = (st[k] || 0) + v;
-    st.partidas = (st.partidas || 0) + 1; st.minutos = Math.round(((st.minutos || 0) + r.seg / 60) * 10) / 10; if (r.gano && !r.libre) st.ganadas = (st.ganadas || 0) + 1; if (r.libre) st.mejorKm = Math.max(st.mejorKm || 0, r.km);
+    st.partidas = (st.partidas || 0) + 1; st.minutos = Math.round(((st.minutos || 0) + r.seg / 60) * 10) / 10; if (r.gano && !r.libre) st.ganadas = (st.ganadas || 0) + 1; if (r.libre) { const k = r.nivel === "libre" ? "mejorKm" : "mejorTurno"; st[k] = Math.max(st[k] || 0, r.km); }
     st["con_" + me.char] = (st["con_" + me.char] || 0) + 1;
     const old = before.avance[mode]?.[r.nivel], avance = structuredClone(before.avance);
     if (r.gano || r.libre) {

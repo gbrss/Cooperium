@@ -7,6 +7,7 @@ import { casco } from './cascos.mjs';
 import { capas } from './core.mjs';
 import { PIN } from './worlds.mjs';
 import { flor } from './portada.mjs';
+import * as K from './cocina.mjs';
 const W = 1200, H = 900, luz = N.luz;
 const grad = (id, stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a === undefined ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
 const lleno = c => `<path d="M0 0H${W}V${H}H0Z" fill="${c}"/>`;
@@ -48,6 +49,15 @@ const cano = (pts, w = 30) => vol(limb(pts, pts.map(() => w), { cap0: 0, cap1: 0
 const union = (x, y, r = 0) => g(vol(rrect(-26, -12, 52, 24, 6), '#ffb27a', { s: 5, r: 3 }), `translate(${x} ${y}) rotate(${r})`);
 const ojoDeBuey = (x, y, r, dentro) => { const c = uid('ob'); return vol(ell(x, y, r + 20), '#e88a4c', { s: 9, r: 6 }) + `<clipPath id="${c}"><path d="${ell(x, y, r)}"/></clipPath>` + flat(ell(x, y, r), '#170b33') + `<g clip-path="url(#${c})">${dentro}</g>` + stroke(ell(x, y, r), '#a4552a', 5, .6) + Array.from({ length: 10 }, (_, i) => { const t = i * Math.PI / 5; return flat(ell(x + Math.cos(t) * (r + 10), y + Math.sin(t) * (r + 10), 4), '#a4552a'); }).join(''); };
 
+/* ---------- capítulo 2 ---------- */
+const chef = (n, o = {}) => A.CAST[n]({ ...o, head: K.gorro(n) });
+const pone = (L, x = '') => L.map(([n, a, b, k, f = 1, m]) => pon(ground(96) + chef(n, m ? { mood: m } : {}), a, b, k, f)).join('') + x;
+/** Un rincón de la cocina de verdad, de cerca. */
+const rincon = (x, y, k, cielo = '#8fe0d2') => g(flat(rrect(700, 230, 250, 200, 0), cielo) + `<clipPath id="rc"><path clip-rule="evenodd" d="M-60 0H1260V1420H-60ZM742 242V426H902V242Z"/></clipPath><g clip-path="url(#rc)">${K.cocina()}</g>` + K.frenteC(), `scale(${k}) translate(${-x} ${-y})`);
+const campo = (a = ['#4fb8c9', '#a9e4d0', '#fff0bf'], c = ['#a9dcae', '#7cc58a', '#58ad78']) => grad('cp', a.map((q, i) => [i / 2, q])) + lleno('url(#cp)') + luz(920, 210, 380, '#fffbe0', .8) + P.cloud(180, 170, 1.1, '#f6fff6') + P.cloud(1040, 300, .8, '#f6fff6') + P.cloud(560, 110, .6, '#f6fff6')
+  + flat(blob([[-20, 560, 0], [200, 480], [460, 540], [720, 470], [980, 530], [1220, 480, 0], [1220, 920, 0], [-20, 920, 0]]), c[0]) + flat(blob([[-20, 660, 0], [260, 600], [600, 650], [900, 600], [1220, 640, 0], [1220, 920, 0], [-20, 920, 0]]), c[1]) + vol(blob([[-60, 800, 0], [300, 760], [700, 776], [1260, 750, 0], [1260, 1000, 0], [-60, 1000, 0]]), c[2], { s: 10, r: 9, lic: '#c4f08c', ro: .9 });
+const vecino = (i, x, y, k = 1, f = 1) => pon(ground(60) + K.VECINOS[i](), x, y, k, f);
+
 export const ESCENAS = {
   valle: () => valle({ corazon: 1, hilo: 2, caras: { cielo: 'happy', miga: 'happy', ola: 'open', nube: 'happy', trigo: 'happy' } }),
   quiebre: () => {
@@ -87,4 +97,15 @@ export const ESCENAS = {
   },
   remolino: () => { let s = espacio('#0d0620', '#3a1a4a', 12) + pon(N.remolino(), 660, 380, 1.18) + luz(660, 380, 160, '#ffb060', .9) + pon(N.fragmento(), 660, 380, 1.05, 1, 12) + P.spark(716, 316, 20) + P.spark(604, 440, 15); return s + flat(limb([[180, 860], [246, 786], [318, 712]], [6, 26, 44]), '#fffdf0', .7) + pon(P.cafetera(), 344, 688, 1.02, 1, 42); },
   final: () => valle({ noche: 1, corazon: { open: 7, on: [1, 0, 0, 0, 0] }, hilo: 2, humo: 1, caras: { miga: 'happy', trigo: 'happy', ola: 'open', nube: 'happy', boldo: 'happy', pomelo: 'happy', cielo: 'happy', aji: 'happy' } }),
+  tortuga: () => {
+    let s = campo() + [[150, 566, .8, 'casa0'], [250, 556, .7, 'casa2'], [1010, 548, .9, 'casa1'], [1110, 552, .7, 'casa0'], [420, 560, .7, 'arbol'], [900, 540, .7, 'pino']].map(([x, y, k, n]) => pon(K.PAISAJE[n](), x, y, k)).join('');
+    s += pon(ground(210) + P.tortuga({ mood: 'open' }), 570, 800, 1.42) + luz(600, 210, 150, '#ff9aa4', .6) + [[604, 290, 15], [616, 250, 22], [598, 198, 34]].map(([x, y, r]) => flat(ell(x, y, r), '#fff', .75)).join('') + pon(K.fragmentoC(), 602, 200, .62, 1, 14);
+    return s + pone([['pomelo', 250, 858, .74, 1, 'happy'], ['cielo', 1010, 868, .7, 1, 'scared']]) + P.grass(80, 826, 1.3, '#a4e08a') + P.grass(1140, 806, 1.2, '#a4e08a') + flor(330, 862, '#ff9ab0') + flor(904, 872, '#ffd154');
+  },
+  fogones: () => rincon(70, 176, 1.38) + pon(K.olla(K.BREW.sopa), 266, 408, 1.36) + pon(K.olla(K.BREW.crema), 456, 408, 1.36) + luz(266, 330, 120, '#ffb0b0', .7) + pone([['trigo', 212, 838, .86], ['nube', 452, 850, .86], ['pomelo', 712, 842, .94, 1, 'happy'], ['aji', 946, 846, .9]]),
+  fila: () => { let s = campo(['#57b7d6', '#b6e6e0', '#fff0c4']); [[1120, 640, .8], [1010, 650, .86], [900, 664, .92], [780, 684, 1], [650, 706, 1.1], [510, 736, 1.22]].forEach(([x, y, k], i) => { s += vecino(i % 3, x, y, k); }); s += pon(vol(rrect(-190, -300, 360, 300, 12), '#ffe2b4', { s: 14, r: 7, shc: '#d8967a' }) + vol(rrect(-150, -230, 270, 150, 12), '#c98a4b', { s: 7, r: 4 }) + flat(rrect(-136, -216, 242, 122, 8), '#7a3f34') + vol(rrect(-172, -92, 320, 30, 9), '#dba05c', { s: 6, r: 4 }) + vol(rrect(-214, -340, 404, 62, 12), '#e2574c', { s: 9, r: 5, inner: [0, 1, 2, 3].map(i => flat(rrect(-164 + i * 100, -350, 50, 90, 0), '#fff1d6')).join('') }), 180, 800, 1.12) + pon(K.PLATO.sopa(), 100, 706, 1.1) + pon(K.PLATO.ensalada(), 212, 706, 1.1); return s + pone([['trigo', 430, 872, .74, 1, 'happy'], ['miga', 790, 872, .82, 1, 'happy'], ['ola', 1010, 862, .8]]) + pon(K.COSAS_C().sucio3, 560, 872, 1.3); },
+  bajada: () => { let s = campo(['#3f9fc4', '#a4dfe0', '#ffe9b4']); s = lleno('#3f9fc4') + g(s, 'rotate(11 600 600) translate(-300 -250) scale(1.5)') + g([0, 1, 2, 3, 4].map(i => stroke(line([[40, 250 + i * 88], [210 - i * 14, 262 + i * 88]]), '#fff', 9, .6)).join(''), 'rotate(12 100 400)') + g(pon(ground(200) + P.tortuga({ mood: 'open' }), 560, 744, 1.8), 'rotate(13 600 700)'); return s + pon(K.rodante(), 1106, 800, 1.2, 1, 40) + pon(K.rodante(), 160, 760, .95, 1, 100) + pon(chef('trigo', { mood: 'scared' }), 1010, 480, .6, 1, 58) + pon(chef('cielo', { mood: 'scared' }), 214, 430, .66, 1, -22) + pon(K.ING.tomate(), 830, 470, .9, 1, 30) + pon(K.PLATO.plato(), 740, 300, 1, 1, -24) + pon(K.ING.cebolla(), 420, 214, .9, 1, 60); },
+  gaviotas: () => rincon(236, 160, 1.42, '#a8dcf4') + pon(K.gaviota(0), 250, 300, 1.7) + pon(K.gaviota(1), 990, 214, 1.4, -1) + pon(K.gaviota(0), 600, 190, 1.2, -1) + pone([['ola', 300, 852, .92], ['cielo', 640, 846, .98, 1, 'happy'], ['pomelo', 930, 846, .9]]) + pon(K.PLATO.pizza(), 470, 432, 1.5) + pon(K.gaviota(2), 372, 424, 1.6),
+  granolla: () => { let s = grad('gn', [[0, '#1a1446'], [.55, '#5a3486'], [1, '#e88a7a']]) + lleno('url(#gn)') + estrellas(90, 17, 460) + vol(blob([[-60, 700, 0], [260, 640], [600, 626], [960, 640], [1260, 690, 0], [1260, 1000, 0], [-60, 1000, 0]]), '#37607a', { s: 10, r: 9, lic: '#8fc0b0', ro: .9 }); for (const [x, y, k, n] of [[110, 676, .9, 'casa0'], [226, 656, .8, 'casa1'], [990, 652, .84, 'casa2'], [1100, 672, .9, 'casa0']]) s += pon(K.PAISAJE[n](), x, y, k); for (const [x, y] of [[330, 660], [880, 654], [40, 720], [1170, 720]]) s += pon(K.PAISAJE.farol(), x, y, 1.1); s += pon(K.granolla(), 600, 760, 1.35) + [[560, 420, 26], [640, 372, 36], [590, 300, 48]].map(([x, y, r]) => flat(ell(x, y, r), '#fff2e0', .5)).join(''); return s + pone([['pomelo', 214, 850, .82], ['boldo', 1000, 862, .84], ['trigo', 392, 878, .74, 1, 'scared'], ['nube', 812, 880, .76]]); },
+  finalcocina: () => valle({ noche: 1, corazon: { open: 7, on: [1, 1, 0, 0, 0] }, hilo: 2, humo: 1, caras: { miga: 'happy', trigo: 'happy', ola: 'open', nube: 'happy', boldo: 'happy', cielo: 'happy', aji: 'happy' } }) + luz(190, 560, 170, '#2a1550', .8),
 };

@@ -1,4 +1,4 @@
-// Capítulo 1. Cada cuadro: una lámina y lo que se dice. q = quién habla (sin q, narra el cuento).
+// La historia, capítulo por capítulo. Cada cuadro: una lámina y lo que se dice. q = quién habla (sin q, narra el cuento).
 export const GUION = {
   n1: { antes: [
     { e: 'valle', l: [{ t: 'En Cooperium, un hilo de luz une a todos los que se ayudan. Nace del corazón que cuida el valle.' }, { q: 'miga', t: '¡Y a mí me sale el más largo!' }, { q: 'trigo', t: 'Es que el mío está enredado con el tuyo.' }] },
@@ -14,4 +14,17 @@ export const GUION = {
     despues: [{ e: 'polizones', l: [{ q: 'boldo', t: 'Mmf. Mmf mmf.' }, { q: 'nube', t: 'Dice que una se quedó a vivir en su tazón.' }] }] },
   n5: { antes: [{ e: 'remolino', l: [{ q: 'nube', t: 'Ahí está el Remolino. El fragmento gira justo en el centro.' }, { q: 'cielo', t: 'Es lo más alto que he estado. Y lo más hondo. A la vez.' }, { q: 'boldo', t: 'Respiren hondo. Cuando lleguemos, cada uno a su luz y nadie suelta.' }, { q: 'trigo', t: '¿Y si vamos todos juntos?' }, { q: 'miga', t: 'Todos juntos.' }] }],
     despues: [{ e: 'final', l: [{ t: 'El fragmento naranjo volvió a su lugar y el hilo brilló un poco más fuerte.' }, { q: 'cielo', t: 'Volé. ¡Volé! ...No se lo digan a nadie.' }, { q: 'ola', t: 'Miren abajo: algo echa humo.' }, { q: 'pomelo', t: 'Eso no es humo. Es sopa.' }, { t: 'Faltan cuatro fragmentos. El próximo huele a cebolla.' }] }] },
+  // Capítulo 2
+  c1: { antes: [
+    { e: 'tortuga', l: [{ t: 'El segundo fragmento cayó dentro de una olla. Y esa olla viaja sobre una tortuga gigante.' }, { q: 'pomelo', t: '¡Mi cocina! Bueno, es de mi tía. Pero hoy mando yo.' }, { q: 'cielo', t: '¿Camina? ¿Con nosotros arriba?' }] },
+    { e: 'fogones', l: [{ q: 'nube', t: 'El fragmento se derritió en la sopa. Hay que cocinar mucho para que se junte otra vez.' }, { q: 'trigo', t: '¿Y qué hacemos con tanta sopa?' }, { q: 'pomelo', t: '¡Servirla! Hay un pueblo entero con hambre.' }, { q: 'aji', t: 'Picar, cocinar, servir y a la ventana. Fácil.' }, { q: 'lata', t: 'Bip. Yo pico. Tú sirves.', solo: 1 }] },
+  ], despues: [{ e: 'fogones', l: [{ q: 'pomelo', t: '¡Primer servicio! Y ni una mancha en el corbatín.' }, { q: 'boldo', t: 'Tienes una en la espalda.' }] }] },
+  c2: { antes: [{ e: 'fila', l: [{ q: 'ola', t: '¡Miren esa fila! ¡Da la vuelta al cerro!' }, { q: 'nube', t: 'Los platos no alcanzan. Alguien tiene que lavar.' }, { q: 'miga', t: '¡Yo lavo! No, ¡yo corro!' }, { q: 'trigo', t: 'Yo lavo. Me gusta la espuma.' }] }],
+    despues: [{ e: 'fila', l: [{ q: 'trigo', t: 'Lavé tanto que quedé brillante.' }, { q: 'miga', t: '¡Me veo la cara en tu caparazón!' }] }] },
+  c3: { antes: [{ e: 'bajada', l: [{ t: 'El camino se puso cuesta abajo. La tortuga, feliz, empezó a trotar.' }, { q: 'cielo', t: '¿Por qué corre tanto? ¡Yo venía tranquilo!' }, { q: 'aji', t: 'Si rueda un zapallo, te apartas. Si rueda Trigo, también.' }, { q: 'trigo', t: '¡Eso pasó una sola vez!' }] }],
+    despues: [{ e: 'bajada', l: [{ q: 'boldo', t: 'No derramé ni una gota de café.' }, { q: 'ola', t: 'Es que tu tazón estaba vacío.' }] }] },
+  c4: { antes: [{ e: 'gaviotas', l: [{ q: 'ola', t: '¡Gaviotas! ¡Qué lindas! Una me está mirando.' }, { q: 'pomelo', t: 'Está mirando la pizza.' }, { q: 'cielo', t: 'Con permiso. De pájaros sé yo. ¡Fuera!' }] }],
+    despues: [{ e: 'gaviotas', l: [{ q: 'cielo', t: 'Les dejé un plato aparte. También tenían hambre.' }, { q: 'miga', t: '¡Ahora te siguen a todas partes!' }] }] },
+  c5: { antes: [{ e: 'granolla', l: [{ t: 'Cayó la noche y el pueblo entero puso la mesa.' }, { q: 'nube', t: 'La sopa ya brilla. Falta el último hervor: hay que revolver todos a la vez.' }, { q: 'trigo', t: '¿Todos a la vez? ¿Y si me mareo?' }, { q: 'pomelo', t: 'Entonces te mareas con estilo.' }, { q: 'boldo', t: 'Una olla grande no la revuelve nadie solo.' }] }],
+    despues: [{ e: 'finalcocina', l: [{ t: 'El fragmento rojo salió de la olla y volvió a su lugar. Todavía olía a cebolla.' }, { q: 'pomelo', t: 'No estoy llorando. Es la cebolla.' }, { q: 'aji', t: 'La cebolla se acabó hace una hora.' }, { q: 'ola', t: '¡Miren la playa! Hay sombras alrededor del castillo.' }, { t: 'Faltan tres fragmentos. El próximo está hecho de arena.' }] }] },
 };

@@ -1,7 +1,8 @@
-import { and, desc, eq, gt, like, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, like, or, sql, inArray } from "drizzle-orm";
 import { database, sign, sameText } from "./db.js";
 import { users, matches, messages, sessions } from "./schema.js";
 import { json, fail, body, cookies, cookie, tooMany, ipOf, cleanNick, cleanText } from "./util.js";
+import { LISTA_MUNDOS } from "../shared/mundos.js";
 
 const DAY = 86400000, NAME = "coop_admin";
 const token = async (env, exp) => `${exp}.${await sign(env, `admin|${exp}|${env.ADMIN_PASSWORD}`)}`;
@@ -46,8 +47,8 @@ export async function admin(request, env, path) {
     if (set.banned) await db.delete(sessions).where(eq(sessions.user, id));
     return json({ ok: true });
   }
-  if (path === "/marcas" && method === "GET") return json({ marcas: await db.select().from(matches).where(eq(matches.level, "libre")).orderBy(desc(matches.km)).limit(30) });
-  if (path === "/marcas" && method === "POST") { await db.delete(matches).where(and(eq(matches.id, String((await body(request)).id)), eq(matches.level, "libre"))); return json({ ok: true }); }
+  if (path === "/marcas" && method === "GET") return json({ marcas: await db.select().from(matches).where(inArray(matches.level, LISTA_MUNDOS.map((m) => m.libre))).orderBy(desc(matches.km)).limit(60) });
+  if (path === "/marcas" && method === "POST") { await db.delete(matches).where(and(eq(matches.id, String((await body(request)).id)), inArray(matches.level, LISTA_MUNDOS.map((m) => m.libre)))); return json({ ok: true }); }
   if (path === "/mensajes" && method === "GET") return json({ mensajes: await db.select({ id: messages.id, texto: messages.text, contacto: messages.contact, at: messages.at, leido: messages.read, nick: users.nick }).from(messages).leftJoin(users, eq(users.id, messages.user)).orderBy(desc(messages.at)).limit(100) });
   if (path === "/mensajes" && method === "POST") { const d = await body(request); if (d.borrar) await db.delete(messages).where(eq(messages.id, String(d.id))); else await db.update(messages).set({ read: 1 }).where(eq(messages.id, String(d.id))); return json({ ok: true }); }
   return fail("No encontrado", 404);

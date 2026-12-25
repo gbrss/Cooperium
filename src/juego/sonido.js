@@ -4,7 +4,7 @@ import { E } from '../app/nucleo.js';
 import { idVoz, RUTA_VOZ } from './voz-id.js';
 
 let ctx, sal, efectos, sala, mus, baja, hablas, soplo, chispa;
-const PISTAS = { menu: { capas: ['menu'], d: 16 * 4 * 60 / 98, v: .42 }, nave: { capas: ['nave', 'apuro'], d: 24 * 4 * 60 / 112, v: .45 } };
+const PISTAS = { menu: { capas: ['menu'], d: 16 * 4 * 60 / 98, v: .42 }, nave: { capas: ['nave', 'apuro'], d: 24 * 4 * 60 / 112, v: .45 }, cocina: { capas: ['cocina', 'prisa'], d: 24 * 4 * 60 / 126, v: .42 } };
 
 function nace() {
   if (ctx) return ctx; const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
@@ -85,6 +85,15 @@ const S = {
   lata: () => { bip(1046, 0); bip(1568, .09); }, orden: () => {}, paso: () => { aire({ d: .028, v: .08, f: 700 + Math.random() * 260, sal: 0 }); tono(130, { a: 90, d: .04, v: .1, sal: 0 }); }, trepa: () => tono(840 + Math.random() * 90, { a: 720, d: .04, v: .09, tipo: 'triangle', sal: .1 }),
   cafe: () => { aire({ d: .34, v: .13, f: 2400, a: 1300, q: 1.4 }); for (let i = 0; i < 6; i++) tono(200 + i * 40 + Math.random() * 60, { a: 480 + i * 50, d: .06, v: .13, t: .1 + i * .055 }); tecla(69, .4, .14, .4); }, toma: () => { tono(340, { a: 620, d: .07, v: .2 }); aire({ d: .025, v: .1, f: 1800, sal: 0 }); }, deja: () => { tono(420, { a: 190, d: .08, v: .18 }); aire({ d: .035, v: .1, f: 700, sal: 0 }); },
   puesto: () => { tono(160, { a: 110, d: .07, v: .26 }); bip(740, .06, .1); bip(988, .13, .1, .12); }, atrapa: () => { tono(1300, { a: 2300, d: .08, v: .08 }); tono(520, { a: 1100, d: .07, v: .18, t: .07 }); aire({ t: .1, d: .05, v: .16, f: 2600 }); }, polizon: () => { for (let i = 0; i < 4; i++) tono(1150 + (i % 2) * 260, { a: 1500 + (i % 2) * 200, d: .06, v: .17, t: i * .085, tipo: 'triangle' }); },
+  /* la cocina */
+  tac: () => { tono(330 + Math.random() * 50, { a: 170, d: .045, v: .2, sal: .06 }); aire({ d: .016, v: .24, f: 2900, sal: 0 }); }, picado: () => { for (let i = 0; i < 2; i++) { tono(300, { a: 160, d: .05, v: .2, t: i * .06 }); aire({ t: i * .06, d: .016, v: .2, f: 2900, sal: 0 }); } tecla(76, .12, .18); tecla(83, .19, .2, .45); },
+  echa: () => { tono(260, { a: 620, d: .09, v: .22 }); for (let i = 0; i < 4; i++) tono(300 + i * 70, { a: 620 + i * 80, d: .06, v: .1, t: .08 + i * .05 }); aire({ t: .04, d: .4, v: .12, f: 4200, a: 2600, tipo: 'highpass' }); },
+  lista: () => { campana(88, 0, .16, .9); campana(88, .13, .13, .9); }, humea: () => { aire({ d: .8, v: .12, f: 3800, a: 5600, tipo: 'highpass', at: .2 }); bip(700, 0, .08); bip(700, .16, .08); },
+  sirve: () => { campana(79, 0, .1, .35); tono(420, { a: 300, d: .09, v: .15 }); tecla(74, .06, .16); }, sale: ({ propina = 0 }) => { campana(91, 0, .2, 1.1); for (const [i, n] of [72, 76, 79, 84].entries()) tecla(n, .06 + i * .055, .18, .5); for (let i = 0; i < propina; i++) campana(96 + i * 3, .34 + i * .08, .08, .5); },
+  pedido: () => { campana(84, 0, .1, .4); campana(79, .1, .1, .5); aire({ t: .02, d: .06, v: .1, f: 3200 }); }, apura: () => { for (let i = 0; i < 3; i++) tecla(81, i * .1, .12, .12); }, vence: () => { for (const [i, n] of [67, 63, 58].entries()) bronce(n, i * .16, .26, .11); },
+  remoja: () => { aire({ d: .36, v: .34, f: 900, a: 2600, q: .8 }); for (let i = 0; i < 5; i++) tono(500 + Math.random() * 500, { a: 900 + Math.random() * 500, d: .05, v: .09, t: .1 + i * .05 }); }, limpio: () => { tono(1300, { a: 2100, d: .11, v: .09 }); campana(95, .1, .1, .5); }, bota: () => { tono(240, { a: 80, d: .16, v: .3 }); aire({ d: .09, v: .24, f: 600 }); },
+  gaviota: () => { for (const [t, f] of [[0, 1500], [.2, 1650], [.42, 1500], [.6, 1350]]) tono(f, { a: f * .62, d: .17, v: .1, t, tipo: 'sawtooth', pasa: 2600, sal: .4 }); }, roba: () => { tono(1500, { a: 900, d: .16, v: .1, tipo: 'sawtooth', pasa: 2400 }); tono(300, { a: 700, d: .08, v: .18, t: .14 }); },
+  bajada: () => { tono(980, { a: 240, d: .8, v: .13, vib: .02 }); for (let i = 0; i < 5; i++) aire({ t: .2 + i * .12, d: .06, v: .22, f: 500 + i * 60 }); }, rueda: () => { for (let i = 0; i < 6; i++) tono(130 - i * 4, { a: 80, d: .09, v: .24, t: i * .11, sal: 0 }); }, revienta: () => { tono(170, { a: 50, d: .24, v: .4 }); aire({ d: .2, v: .4, f: 1100, a: 400 }); tecla(81, .1, .16, .4); },
 };
 const FUERTES = { gana: [3.4, .16], pierde: [2.4, .12], enlace: [1.4, .4], tesoro: [1, .5] }, ultimo = {};
 /** Toca un efecto. o.yo = false lo deja de fondo, porque lo hizo otra persona. */
@@ -93,7 +102,7 @@ export function toca(q, o = {}) {
   vol = o.yo === false ? .42 : 1; cae = efectos; try { S[q](o); } catch {} vol = 1; const f = FUERTES[q]; if (f && suena.pista) { mus.gain.cancelScheduledValues(a); mus.gain.setTargetAtTime(f[1], a, .05); mus.gain.setTargetAtTime(1, a + f[0], .5); }
 }
 
-/* ---------- lo que suena de fondo en la nave ---------- */
+/* ---------- lo que suena de fondo en la partida ---------- */
 let fogata, latidoEn = 0, apuroA = 0, apuroB = 0;
 export function ambiente({ fuego = false, peligro = false, apuro = 0, fin = false } = {}) {
   apuroA = fin ? 0 : Math.max(0, Math.min(1, (apuro - 1.2) / 2.6)); pinta(); if (!activo()) return; const on = fuego && !fin && E.ajustes.sonido;
@@ -115,9 +124,9 @@ async function suena() {
 }
 suena.pista = null;
 function pinta() { const h = suena.pista?.c[1]?.h; if (h) h.gain.setTargetAtTime(Math.max(apuroA, apuroB), ctx.currentTime, .7); }
-/** Pide una pista: 'menu', 'nave' o null. Si la música está apagada en ajustes, calla. */
+/** Pide una pista: 'menu', el nombre de un mundo o null. Si la música está apagada en ajustes, calla. */
 export function musica(k) { quiere = k; suena(); }
-/** Sube la capa de apuro de la nave, de 0 a 1. */
+/** Sube la capa de apuro, de 0 a 1. */
 export function tension(v) { if (v === apuroB) return; apuroB = v; if (ctx) pinta(); }
 
 /* ---------- voces ---------- */

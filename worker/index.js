@@ -38,7 +38,7 @@ async function page(request, env, url) {
   if (room || friend) asset = new Request(new URL("/jugar/", url), { headers: request.headers });
   if (room) {
     const code = aCodigo(decodeURIComponent(room[1]));
-    if (CODIGO.test(code)) { const i = await roomStub(env, code).info(); if (i.existe) og = { title: `${i.anfitrion ? i.anfitrion.nick + " te espera" : "Te esperan"} en la sala ${code}`, description: "Toca para subir a la nave: se juega en el navegador, sin instalar nada.", image: `/og/${i.anfitrion && PERSONAJES[i.anfitrion.char] ? i.anfitrion.char : "miga"}.jpg` }; }
+    if (CODIGO.test(code)) { const i = await roomStub(env, code).info(); if (i.existe) og = { title: `${i.anfitrion ? i.anfitrion.nick + " te espera" : "Te esperan"} en la sala ${code}`, description: "Toca para unirte: se juega en el navegador, sin instalar nada.", image: `/og/${i.anfitrion && PERSONAJES[i.anfitrion.char] ? i.anfitrion.char : "miga"}.jpg` }; }
   } else if (friend) {
     const db = await database(env), u = await db.select().from(users).where(eq(users.code, friend[1].toUpperCase().replace("-", ""))).get();
     if (u && !u.banned) og = { title: `${u.nick} quiere jugar contigo en Cooperium`, description: "Toca para agregarse como amigos y jugar juntos desde el navegador.", image: `/og/${PERSONAJES[u.char] ? u.char : "miga"}.jpg` };

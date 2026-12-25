@@ -4,8 +4,8 @@ import { and, eq } from "drizzle-orm";
 import { database } from "./db.js";
 import { users } from "./schema.js";
 import { saveMatch } from "./results.js";
-import { Nave, premios } from "../shared/nave/simulacion.js";
-import { NIVELES, ORDEN } from "../shared/nave/niveles.js";
+import { crear, revivir, premios } from "../shared/partidas.js";
+import { NIVELES, despuesDe } from "../shared/mundos.js";
 import { LISTA, PERSONAJES } from "../shared/personajes.js";
 import { GESTOS } from "../shared/gestos.js";
 
@@ -19,7 +19,7 @@ export class Sala extends DurableObject {
     ctx.blockConcurrencyWhile(async () => {
       this.s = (await ctx.storage.get("s")) || null;
       // Si el servidor se reinició a mitad de partida, se sigue desde la última copia.
-      if (this.s?.fase === "juego") { const t = await ctx.storage.get("nave"); if (t) { this.nave = Nave.revivir(t); this.start(Date.now() + 1500); } else this.s.fase = "lobby"; }
+      if (this.s?.fase === "juego") { const t = await ctx.storage.get("nave"); if (t) { this.nave = revivir(t); this.start(Date.now() + 1500); } else this.s.fase = "lobby"; }
       if (this.s?.fase === "escena" || this.s?.fase === "cuenta") this.s.fase = "lobby";
     });
   }
@@ -117,14 +117,14 @@ export class Sala extends DurableObject {
   /* ---------- la partida ---------- */
   idle() { for (const p of Object.values(this.s.gente)) p.listo = 0; this.s.vistos = []; }
   scene(direct) {
-    const s = this.s; if (direct || s.nivel === "libre") return this.launch();
+    const s = this.s; if (direct || NIVELES[s.nivel].libre) return this.launch();
     s.fase = "escena"; s.vistos = []; this.save(); this.roster(); this.all({ t: "escena", nivel: s.nivel });
     clearTimeout(this.sceneTimer); this.sceneTimer = setTimeout(() => { if (this.s?.fase === "escena") this.launch(); }, SCENE);
   }
   launch() {
     clearTimeout(this.sceneTimer); const s = this.s, crew = this.online().map((o) => s.gente[o.uid]); if (!crew.length) return;
     const gente = crew.map((p) => ({ id: p.id, char: p.char, nick: p.nick, casco: p.casco, broche: p.broche })); if (s.lata) gente.push({ id: LATA, char: "lata", nick: "Lata", bot: 1 });
-    this.nave = new Nave({ nivel: s.nivel, semilla: crypto.getRandomValues(new Uint32Array(1))[0], gente, suave: !!s.suave });
+    this.nave = crear({ nivel: s.nivel, semilla: crypto.getRandomValues(new Uint32Array(1))[0], gente, suave: !!s.suave });
     s.fase = "juego"; s.jugadas++; this.save(); this.start(Date.now() + COUNTDOWN);
     for (const { ws, uid } of this.online()) this.send(ws, this.startMessage(s.gente[uid].id)); this.roster();
   }
@@ -147,9 +147,9 @@ export class Sala extends DurableObject {
     this.stop(); const n = this.nave, r = n.fin, s = this.s; this.nave = null; this.ctx.storage.delete("nave");
     const crew = Object.entries(s.gente).map(([user, p]) => ({ user, id: p.id, char: r.gente.find((g) => g.id === p.id)?.char })).filter((p) => p.char && r.gente.some((g) => g.id === p.id && g.on));
     let own = {}; try { own = await saveMatch(this.env, crew.length > 1 ? "coop" : "solo", r, crew); } catch (e) { console.error("No se guardó la partida", e); own = null; }
-    const titles = premios(r.gente);
+    const titles = premios(r.gente, r.nivel);
     for (const { ws, uid } of this.online()) { const o = own?.[uid]; if (o) s.gente[uid].estrellas = o.estrellas; this.send(ws, { t: "fin", r, premios: titles, tuyo: o || null, guardada: !!own }); }
-    s.fase = "lobby"; this.idle(); if (r.gano && !r.libre) s.nivel = ORDEN[ORDEN.indexOf(r.nivel) + 1] || r.nivel;
+    s.fase = "lobby"; this.idle(); if (r.gano && !r.libre) s.nivel = despuesDe(r.nivel) || r.nivel;
     this.save(); this.roster();
   }
 

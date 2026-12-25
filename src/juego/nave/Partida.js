@@ -5,21 +5,25 @@ import { Nave, HACER } from '../../../shared/nave/simulacion.js';
 import { paso } from '../../../shared/nave/movimiento.js';
 import { NIVELES } from '../../../shared/nave/niveles.js';
 import { CUBIERTAS } from '../../../shared/nave/mapa.js';
-import { GESTOS, LATA_DICE } from '../../../shared/gestos.js';
+import { gestosDe, LATA_DICE } from '../../../shared/gestos.js';
 
-const objetivo = Nave.prototype.objetivo, vibra = p => { try { navigator.vibrate?.(p); } catch {} };
+const objetivo = Nave.prototype.objetivo;
+export const vibra = p => { try { navigator.vibrate?.(p); } catch {} };
 export class Partida {
+  static Escena = Escena;
+  static Guia = Guia;
+  static mundo = 'nave';
   /** canal: { enviar }, avisa: { hud, cartel, tip, fin, listo }, son: sonidos */
-  constructor({ lienzo, canal, avisa, son, primera }) { Object.assign(this, { canal, avisa, son, primera }); this.E = new Escena(lienzo); this.yo = null; this.meta = null; this.hace = null; this.env = { t: 0, k: '' }; this.hudEn = 0; this.angulo = 0; this.viva = true; this.enfria = 0; this.cola = []; }
+  constructor({ lienzo, canal, avisa, son, primera }) { Object.assign(this, { canal, avisa, son, primera }); this.E = new this.constructor.Escena(lienzo); this.gestos = gestosDe(this.constructor.mundo); this.yo = null; this.meta = null; this.hace = null; this.env = { t: 0, k: '' }; this.hudEn = 0; this.angulo = 0; this.viva = true; this.enfria = 0; this.cola = []; }
   async empezar(m) {
     this.inicio = m; this.id = m.yo; this.local = !!this.canal.local; this.char = m.gente.find(g => g.id === m.yo)?.char; this.desde = performance.now() + m.en; await this.E.cargar(m); if (!this.viva) return; if (this.canal.lista) { this.desde = performance.now() + 3400; this.canal.lista(3400); }
-    this.guia = new Guia(this, m.nivel, this.primera); this.toma(m.foto); this.avisa.listo?.(Math.max(0, this.desde - performance.now())); this.ult = performance.now(); this.raf = requestAnimationFrame(t => this.cuadro(t)); for (const c of this.cola.splice(0)) this.recibir(c);
+    this.guia = new this.constructor.Guia(this, m.nivel, this.primera); this.toma(m.foto); this.avisa.listo?.(Math.max(0, this.desde - performance.now())); this.ult = performance.now(); this.raf = requestAnimationFrame(t => this.cuadro(t)); for (const c of this.cola.splice(0)) this.recibir(c);
   }
   recibir(m) {
     const foto = typeof m.t === 'number'; if (!this.guia) { if (!foto) this.cola.push(m); return; }
     if (Array.isArray(m)) { if (m[0] === 'c' && this.yo) Object.assign(this.yo, { x: m[1], y: m[2], d: m[3], esc: m[4], vx: 0 }); if (m[0] === 'p') this.ping = performance.now() - m[1]; return; }
     if (foto) { this.toma(m); if (m.ev) for (const v of m.ev) this.evento(v); }
-    if (m.t === 'gesto') { this.E.gesto(m.id, GESTOS[m.g].t, performance.now()); const quien = this.inicio.gente.find(g => g.id === m.id)?.char; if (!(quien && this.son?.voz?.(quien, GESTOS[m.g].t, { canal: 'g' + m.id, bajo: m.id !== this.id }))) this.son?.('gesto', { n: m.g }); }
+    if (m.t === 'gesto') { this.E.gesto(m.id, this.gestos[m.g].t, performance.now()); const quien = this.inicio.gente.find(g => g.id === m.id)?.char; if (!(quien && this.son?.voz?.(quien, this.gestos[m.g].t, { canal: 'g' + m.id, bajo: m.id !== this.id }))) this.son?.('gesto', { n: m.g }); }
     if (m.t === 'fin') { this.fin = m; setTimeout(() => this.viva && this.avisa.fin(m), m.r.gano ? 2900 : 2500); }
   }
   toma(f) {
@@ -58,7 +62,7 @@ export class Partida {
     if (this.char === 'miga') { if (a < this.enfria || this.yo.esc >= 0) return; this.enfria = a + 2650; this.yo.imp = this.yo.dir * 1050; this.hace = null; this.canal.enviar(['h']); this.son?.('embiste'); vibra(18); }
     if (this.char === 'boldo' && a > this.enfria) { this.enfria = a + 260; this.canal.enviar(['h']); }
   }
-  gesto(n) { if (GESTOS[n]) { if (this.local) this.recibir({ t: 'gesto', id: this.id, g: n }); else this.canal.enviar({ t: 'gesto', g: n }); } }
+  gesto(n) { if (this.gestos[n]) { if (this.local) this.recibir({ t: 'gesto', id: this.id, g: n }); else this.canal.enviar({ t: 'gesto', g: n }); } }
   /** Toque sobre algo pendiente: orden para Lata. */
   toque(px, py) {
     if (!this.E.vista?.activos.some(p => p.id === 100)) return false; const r = this.E.cv.getBoundingClientRect(), [x, y] = this.E.aMundo(px - r.left, py - r.top); let m = null, d = 130;
@@ -73,17 +77,22 @@ export class Partida {
     if (!this.viva) return; this.raf = requestAnimationFrame(t => this.cuadro(t)); const ms = Math.min(60, Math.max(1, a - this.ult)); this.ult = a; if (this.quieta && this.local) return;
     const V = this.E.vista, y = this.yo, ctrl = this.control?.leer() || [0, 0], juega = a >= this.desde && !this.fin;
     if (y && juega) {
-      const op = this.srv?.puesto === 'escudo'; if (this.hace && a - this.hace.t > 420 && !this.srv?.hace) this.hace = null;
-      if (op) { if (Math.hypot(...ctrl) > .3) { const m = Math.atan2(ctrl[0], -ctrl[1]) * 180 / Math.PI, d = ((m - this.angulo + 540) % 360) - 180; this.angulo += Math.max(-330 * ms / 1000, Math.min(330 * ms / 1000, d)); if (a - (this.giroEn || 0) > 60) { this.giroEn = a; this.canal.enviar(['g', Math.round(this.angulo)]); } } y.mov = 0; }
-      else if (!this.caido && !this.hace) { const vap = V.fallas.some(f => f.tipo === 'fuga' && f.d === y.d && y.esc < 0 && Math.abs(f.x - y.x) < 46); paso(y, ctrl[0], ctrl[1], ms, { factor: (this.srv?.carga === 'saco' ? .88 : 1) * (vap && !y.imp ? .62 : 1), inclina: V.inclina }); if (y.mov === 1 && a - (this.pasoEn || 0) > 235) { this.pasoEn = a; this.son?.('paso'); } if (y.mov === 2 && a - (this.pasoEn || 0) > 190) { this.pasoEn = a; this.son?.('trepa'); } }
-      else if (y.mov) { y.mov = 0; y.vx = 0; }
-      this.manda();
-      const p = { ...this.srv, x: y.x, y: y.y, d: y.d, esc: y.esc, id: this.id, on: true, caido: this.caido, hace: null }; const l = [p, ...V.activos.filter(q => q.id !== this.id)]; this.meta = objetivo.call({ ...V, activos: l }, p);
+      if (this.hace && a - this.hace.t > 420 && !this.srv?.hace) this.hace = null;
+      this.camina(a, ms, ctrl, V, y); this.manda();
+      const p = this.espejo(y), l = [p, ...V.activos.filter(q => q.id !== this.id)]; this.meta = this.busca({ ...V, activos: l }, p);
       this.guia.mira(V, p, this.meta, a);
     } else this.meta = null;
     this.E.guia = this.guia.flecha; this.E.dibujar(a, ms, y && { ...y, hace: this.hace }, { retraso: this.local ? 70 : 140, meta: this.meta, angulo: this.srv?.puesto ? this.angulo : null });
     if (a > this.hudEn) { this.hudEn = a + 90; this.tablero(V, a); }
     if (!this.local && a > (this.pingEn || 0)) { this.pingEn = a + 4000; this.canal.enviar(['p', Math.round(a)]); }
+  }
+  espejo(y) { return { ...this.srv, x: y.x, y: y.y, d: y.d, esc: y.esc, id: this.id, on: true, caido: this.caido, hace: null }; }
+  busca(S, p) { return objetivo.call(S, p); }
+  camina(a, ms, ctrl, V, y) {
+    const op = this.srv?.puesto === 'escudo';
+    if (op) { if (Math.hypot(...ctrl) > .3) { const m = Math.atan2(ctrl[0], -ctrl[1]) * 180 / Math.PI, d = ((m - this.angulo + 540) % 360) - 180; this.angulo += Math.max(-330 * ms / 1000, Math.min(330 * ms / 1000, d)); if (a - (this.giroEn || 0) > 60) { this.giroEn = a; this.canal.enviar(['g', Math.round(this.angulo)]); } } y.mov = 0; }
+    else if (!this.caido && !this.hace) { const vap = V.fallas.some(f => f.tipo === 'fuga' && f.d === y.d && y.esc < 0 && Math.abs(f.x - y.x) < 46); paso(y, ctrl[0], ctrl[1], ms, { factor: (this.srv?.carga === 'saco' ? .88 : 1) * (vap && !y.imp ? .62 : 1), inclina: V.inclina }); if (y.mov === 1 && a - (this.pasoEn || 0) > 235) { this.pasoEn = a; this.son?.('paso'); } if (y.mov === 2 && a - (this.pasoEn || 0) > 190) { this.pasoEn = a; this.son?.('trepa'); } }
+    else if (y.mov) { y.mov = 0; y.vx = 0; }
   }
   tablero(V, a) {
     const N = NIVELES[this.inicio.nivel]; this.son?.ambiente?.({ fuego: V.fallas.some(f => f.tipo === 'fuego'), peligro: V.casco < 32 && !this.fin, apuro: V.fallas.length + V.rocas.length / 2 + V.pelusas.length / 3, fin: !!this.fin });
